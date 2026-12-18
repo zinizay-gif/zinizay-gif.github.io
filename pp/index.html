@@ -288,11 +288,7 @@ figcaption b{color:var(--ink);font-weight:600}
 
 @media(min-width:861px){.fd{margin-top:-196px}.fd:first-child{margin-top:0}.fd .band{height:320px}.fd:last-child .band{height:260px}}
 
-.fd .lab{left:16px!important;right:16px}
-.fd .no{margin-left:var(--L)}
-.fd .peek{left:16px}
 
-@media(max-width:560px){.fd.r .nm{text-align:left}.fd .nm{white-space:normal}.fd .ko{display:block;margin:2px 0 0;font-size:.42em;vertical-align:0}}
 </style>
 </head>
 <body>
@@ -343,8 +339,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const hlx=s=>esc(s).replace(/일본 Qoo10/g,"일본&nbsp;Qoo10").replace(/(?<![A-Za-z\d])([−+\-]?\d[\d,.]*(?:\s?(?:%p|%|만|배|원|시간|분|회|건|개월|명|종|개))?(?:\s?→\s?\d[\d,.]*(?:\s?(?:%|만|배|원|시간|분|회|건))?)?)(?![A-Za-z\d])/g,'<b class="nb">$1</b>').replace(/ (<b class="nb">)/g,"&nbsp;$1");
 const VS=k=>(window.VD&&VD[k])?VD[k].m:`vid/${k}.mp4`, VP=k=>(window.VD&&VD[k])?VD[k].p:`vid/${k}.jpg`;
 // folders
-const TABS=[[0,31],[47,80],[17,46],[58,91],[30,62]];
-$("#stack").innerHTML=P.map((p,i)=>{const m=META[p.id],tb=TABS[i%TABS.length];return `<a class="fd ${tb[0]<40?"l":"r"}" href="#p-${p.id}" style="--L:${tb[0]}%;--R:calc(${tb[1]}% - var(--D));--c:${m.c};--fg:${m.fg||"#111"};--c0:${C0[i%4]};z-index:${i+1}">
+$("#stack").innerHTML=P.map((p,i)=>{const m=META[p.id];return `<a class="fd ${i%2?"r":"l"}" href="#p-${p.id}" style="--c:${m.c};--fg:${m.fg||"#111"};--c0:${C0[i%4]};z-index:${i+1}">
  <div class="papers">${p.papers.map(s=>`<span class="pp" style="background-image:url('${s.startsWith("vid/")?VP(s.slice(4,-4)):s}')"></span>`).join("")}</div>
  <div class="band"><div class="lab"><span class="no mono">${p.no}</span><span class="nm">${esc(m.en)}<span class="ko">${esc(m.ko)}</span></span></div>
  <div class="chips">${p.cats.map(c=>`<span>${esc(CATS[c][1])}</span>`).join("")}</div><div class="peek"><b>${esc(p.hero[0])}</b><span>${esc(p.hero[1])}</span></div></div></a>`}).join("");

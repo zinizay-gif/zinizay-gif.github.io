@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이현진 포트폴리오</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 일한 사람의 기록. 담백하고 숫자로 말한다.
+   IDEA: 궤도도(orbit chart) — 한 사람을 중심으로 프로젝트가 도는 행성도.
+   PICTURE: 첫 화면 대부분을 차지하는 방사형 궤도. 노드를 누르면 오른쪽(모바일은 아래) 패널이 바뀐다.
+   COLOUR and TYPE: ice #dff1f7 바탕, ink #06222e, hot pink #ff2e7e 하나. Space Grotesk 숫자 + Noto Sans KR 본문.
+   LAYOUT: 상단 내비 → 궤도+상세 패널 → 대표 숫자 → 월별 흐름 → 연락. 600px 아래는 세로로 쌓는다. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--sub:light-dark(#35525e,#9fbfcb);
+  --line:light-dark(#9cc6d3,#1f4656);--card:light-dark(#f4fbfd,#0b2f3d);--pink:#ff2e7e;--pinkink:#fff;
+  --node:light-dark(#06222e,#e6f4f9);--nodeink:light-dark(#e6f4f9,#06222e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav b{font-weight:700;font-size:17px}
+nav .links{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}
+nav .links a{text-decoration:none;padding:10px 0;color:var(--sub)}
+nav .links a:hover{color:var(--ink)}
+h1{font:700 clamp(30px,4.4vw,48px)/1.08 "Noto Sans KR",sans-serif;margin:0 0 10px;text-wrap:balance;letter-spacing:-.02em}
+h2{font:700 clamp(24px,3vw,32px)/1.15 "Noto Sans KR",sans-serif;margin:0 0 18px;letter-spacing:-.01em}
+.lede{color:var(--sub);max-width:62ch;margin:0}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center;margin-top:28px}
+.orbit{position:relative;aspect-ratio:1/1;width:100%;max-width:640px;justify-self:center}
+.orbit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.orbit .hint{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-size:13px;color:var(--sub)}
+.node{cursor:pointer;outline:none}
+.node circle.dot{fill:var(--node);transition:r .25s ease,fill .2s}
+.node text{fill:var(--nodeink);font:600 13px "Noto Sans KR",sans-serif;pointer-events:none}
+.node.on circle.dot{fill:var(--pink)}
+.node.on text{fill:var(--pinkink)}
+.node:focus-visible circle.ring{stroke:var(--pink);stroke-width:3}
+.node circle.ring{fill:none;stroke:transparent}
+.spoke{stroke:var(--line);stroke-width:1.5}
+.spoke.on{stroke:var(--pink);stroke-width:2.5}
+.panel{background:var(--card);border-radius:20px;padding:clamp(20px,2.4vw,32px);box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(6,34,46,.45)}
+.panel .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub);margin-bottom:6px}
+.panel h3{font:700 24px/1.25 "Noto Sans KR",sans-serif;margin:0 0 8px}
+.panel .one{margin:0 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.kpi{border-top:2px solid var(--ink);padding-top:8px}
+.kpi .v{font-size:clamp(20px,2.2vw,26px);font-weight:700;line-height:1.1;white-space:nowrap}
+.kpi .l{font-size:13px;color:var(--sub);margin-top:4px}
+.panel ol{margin:0;padding-inline-start:20px}
+.panel li{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips button{font:500 14px "Noto Sans KR",sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,28px)}
+.big div{border-top:2px solid var(--ink);padding-top:12px}
+.big .v{font-size:clamp(30px,4vw,46px);font-weight:700;line-height:1}
+.big .v em{font-style:normal;color:var(--pink)}
+.big p{margin:8px 0 0;color:var(--sub);font-size:14px}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.months div{padding:14px 12px 4px 0;border-right:1px solid var(--line)}
+.months div:last-child{border-right:0}
+.months b{display:block;font-size:22px}
+.months span{font-size:14px;color:var(--sub)}
+.dark{background:var(--ink);color:var(--bg)}
+.dark .lede{color:inherit;opacity:.8}
+.foot{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:baseline;justify-content:space-between}
+.note{font-size:13px;color:var(--sub);margin-top:14px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.months{grid-template-columns:repeat(2,minmax(0,1fr))}.months div:nth-child(2n){border-right:0}.kpis{grid-template-columns:minmax(0,1fr)}.kpi .v{white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav><b>이현진</b><div class="links"><a href="#work">프로젝트</a><a href="#numbers">숫자</a><a href="#flow">월별 흐름</a><a href="#contact">연락</a></div></nav>
+
+<section class="band" id="work"><div class="wrap">
+  <h1>AI 콘텐츠 파트장 이현진</h1>
+  <p class="lede">믹순 전략팀 AI 콘텐츠 파트 · 2026.06 입사, 9월 파트장. AI 인플루언서 계정에서 시작해 광고 매출, 자동화, 대시보드, 캠페인까지 6개월 동안 만든 7개 프로젝트.</p>
+  <div class="hero">
+    <div class="orbit" id="orbit"><svg id="svg" role="group" aria-label="프로젝트 궤도도"></svg><div class="hint">노드를 누르면 상세가 바뀌어요</div></div>
+    <article class="panel" id="panel" aria-live="polite"></article>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="프로젝트 선택"></div>
+  <p class="note">예시 페이지 · 회사 매출은 금액 대신 배수와 비율로 적었어요.</p>
+</div></section>
+
+<section class="band dark" id="numbers"><div class="wrap">
+  <h2>숫자로 보면</h2>
+  <div class="big">
+    <div><div class="v num">5<em>×</em></div><p>11월 파트 매출, 9월 대비</p></div>
+    <div><div class="v num">2.7<em>×</em></div><p>META AI 소재 ROAS, 인플루언서 소재 대비</p></div>
+    <div><div class="v num">2.1<em>×</em></div><p>상세페이지 개편 후 CVR (3.6% → 7.6%)</p></div>
+    <div><div class="v num">10<em>분</em></div><p>성과 보고 준비, 원래 2~3시간</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="flow"><div class="wrap">
+  <h2>6월부터 11월까지</h2>
+  <div class="months" id="months"></div>
+</div></section>
+
+<section class="band" id="contact" style="border-top:1px solid var(--line)"><div class="wrap foot">
+  <div><h2 style="margin-bottom:6px">연락</h2><p class="lede">이메일 주소와 링크는 실제 사이트에서 넣을 자리예요.</p></div>
+  <p class="lede num">© 2026 이현진</p>
+</div></section>
+
+<script>
+{
+const P=[
+ {k:"성과 보고",t:"AI 파트 전체 성과 보고 · 양산 체계",when:"9~11월",role:"파트 리딩",
+  one:"파트장이 된 뒤 매주 파트 전체 성과를 보고하고, 매출 요인을 다음 액션으로 바꿨다.",
+  kpi:[["5×","9월 → 11월 파트 매출"],["200%+","네이버 블프 협업 목표 매출 대비"],["−82%","건당 제작비"]],
+  d:["전략팀 주간 리뷰의 AI 섹션 작성, 월 결산과 다음 달 KPI 안내","소재별 구매·ROAS·훅률을 비교해 자동화 콘셉트 교체로 연결","팀원별 일 4~5건 양산 목표와 제작비 관리"]},
+ {k:"광고",t:"퍼포먼스 광고 · 소재 테스트",when:"7~11월",role:"파트 리딩",
+  one:"매주 변수 하나씩 바꾸는 테스트로 매출 나는 메시지를 찾았다.",
+  kpi:[["2.7×","AI 소재 ROAS, 인플루언서 대비"],["1.6×","10월 TTS 주 평균 매출"],["688","3주간 테스트 영상"]],
+  d:["후킹·길이·카피·AI+실사 4변수 테스트 설계","퍼포먼스팀 데이터로 META 소재를 기획·제작하는 협업 구조","월간 성과 페이지와 변수 실험 보드 제작"]},
+ {k:"B&A",t:"상세페이지 B&A AI 비주얼",when:"10월",role:"직접 수행",
+  one:"AI로 만든 비포·애프터 이미지로 상세페이지 전환율을 2배 넘게 올렸다.",
+  kpi:[["7.6%","CVR (개편 전 3.6%)"],["+83%","일 주문 18 → 33건"],["+47%","일 평균 세션"]],
+  d:["블랙프라이데이 범퍼페이지용 B&A 이미지 AI 제작","콘텐츠 소구점과 상세페이지 USP를 맞추는 구조 제안","B&A 제작 자동화 설계 전달"]},
+ {k:"대시보드",t:"성과 대시보드 3종",when:"10~11월",role:"직접 수행",
+  one:"흩어진 조회·매출·발행 데이터를 대시보드로 모아 보고 준비를 10분으로 줄였다.",
+  kpi:[["10분","보고 준비 (원래 2~3시간)"],["3종","성과보드·운영실·캘린더"],["46","관리 계정"]],
+  d:["Apps Script·BigQuery로 성과보드, 자동화 운영실, 계정 캘린더 직접 제작","매출 RAW 데이터 구조 설계","캠페인 유입부터 자사몰 구매까지 추적하는 /live 화면"]},
+ {k:"스노우 빌리지",t:"순디 스노우 빌리지",when:"11월",role:"직접 수행",
+  one:"웹 게임형 홀리데이 마을을 기획부터 배포까지 만들었다.",
+  kpi:[["2,414","방문자 (17일)"],["32%","입장자 오너먼트 참여"],["15명","자사몰 구매 연결"]],
+  d:["3D 마을·선물상자·눈꽃 수집·스토리 카드 기능 기획","KPI를 오너먼트 1,000건 기준으로 재설계","Cloud Run·BigQuery로 직접 배포하고 실시간 대시보드 연결"]},
+ {k:"자동화",t:"TikTok·IG 대량 운영 자동화",when:"10~11월",role:"파트 리딩",
+  one:"계정 46개를 매일 빠짐없이 발행하는 체계를 만들었다.",
+  kpi:[["2,498","11월 자동 발행 (TT+IG)"],["55/55","일 발행 달성"],["7개국","12월 확장 로드맵"]],
+  d:["계정 정지 리스크 분석과 폰·계정·인력·예산 산정","1폰 1계정·월 5천 건 조정안 제시","발행 현황을 보는 운영실과 인수인계 문서 정리"]},
+ {k:"AI 계정",t:"AI 인플루언서 계정 운영",when:"6~9월",role:"직접 수행",
+  one:"AI 캐릭터 계정으로 메가 바이럴을 만들고 제작 시간을 1/5로 줄였다.",
+  kpi:[["76.8만","단일 밈 조회"],["77.7%","팔로우 전환율"],["5h → 1h","콘텐츠 제작 시간"]],
+  d:["Bean·Centella에서 Calla·Nari로 페르소나 계정 운영","시그니처·정보성·공감 밈 3트랙 포맷","Claude×Higgsfield 프롬프트 가이드 제작"]}
+];
+const M=[["6월","AI 계정 · 허브"],["7월","페르소나 계정 · 가이드"],["8월","메가 바이럴"],["9월","파트장 · 매출 전환"],["10월","테스트 · B&A"],["11월","대시보드 · 캠페인"]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const svg=document.getElementById("svg"),box=document.getElementById("orbit"),panel=document.getElementById("panel"),chips=document.getElementById("chips");
+let cur=0;
+document.getElementById("months").innerHTML=M.map(m=>`<div><b class="num">${m[0]}</b><span>${m[1]}</span></div>`).join("");
+chips.innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(p.k)}</button>`).join("");
+function show(i){
+  cur=i;const p=P[i];
+  panel.innerHTML=`<div class="meta"><span>${esc(p.when)}</span><span>${esc(p.role)}</span></div><h3>${esc(p.t)}</h3><p class="one">${esc(p.one)}</p>
+  <div class="kpis">${p.kpi.map(k=>`<div class="kpi"><div class="v num">${esc(k[0])}</div><div class="l">${esc(k[1])}</div></div>`).join("")}</div>
+  <ol>${p.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+  chips.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));
+  svg.querySelectorAll(".node").forEach(n=>n.classList.toggle("on",+n.dataset.i===i));
+  svg.querySelectorAll(".spoke").forEach(s=>s.classList.toggle("on",+s.dataset.i===i));
+}
+function draw(){
+  const W=box.clientWidth,H=box.clientHeight,c=W/2,cy=H/2,R=Math.min(W,H)*0.37,nr=Math.max(30,Math.min(52,W*0.085));
+  let s=`<circle cx="${c}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
+  s+=`<circle cx="${c}" cy="${cy}" r="${R*1.24}" fill="none" stroke="var(--line)" stroke-dasharray="2 7"/>`;
+  s+=`<circle cx="${c}" cy="${cy}" r="${R*0.55}" fill="none" stroke="var(--line)" stroke-dasharray="2 7"/>`;
+  const pos=P.map((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/P.length;return[c+R*Math.cos(a),cy+R*Math.sin(a)]});
+  pos.forEach(([x,y],i)=>{s+=`<line class="spoke" data-i="${i}" x1="${c}" y1="${cy}" x2="${x}" y2="${y}"/>`});
+  const cr=Math.max(46,W*0.13);
+  s+=`<circle cx="${c}" cy="${cy}" r="${cr}" fill="var(--pink)"/><text x="${c}" y="${cy-4}" text-anchor="middle" fill="#fff" style="font:700 ${W<420?15:18}px 'Noto Sans KR',sans-serif">이현진</text><text x="${c}" y="${cy+16}" text-anchor="middle" fill="#fff" style="font:500 13px 'Noto Sans KR',sans-serif">AI 콘텐츠</text>`;
+  pos.forEach(([x,y],i)=>{
+    const words=P[i].k.split(" ");
+    const t=words.length>1&&nr<46?words.map((w,j)=>`<tspan x="${x}" dy="${j?16:-4}">${esc(w)}</tspan>`).join(""):esc(P[i].k);
+    s+=`<g class="node" data-i="${i}" tabindex="0" role="button" aria-label="${esc(P[i].t)}"><circle class="ring" cx="${x}" cy="${y}" r="${nr+5}"/><circle class="dot" cx="${x}" cy="${y}" r="${nr}"/><text x="${x}" y="${y+5}" text-anchor="middle">${t}</text></g>`;
+  });
+  svg.innerHTML=s;show(cur);
+}
+svg.addEventListener("click",e=>{const n=e.target.closest(".node");if(n)show(+n.dataset.i)});
+svg.addEventListener("keydown",e=>{const n=e.target.closest(".node");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();show(+n.dataset.i)}});
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)});
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowRight")show((cur+1)%P.length);if(e.key==="ArrowLeft")show((cur+P.length-1)%P.length)});
+const ro=new ResizeObserver(draw);ro.observe(box);
+}
+</script>
+</body>
+</html>

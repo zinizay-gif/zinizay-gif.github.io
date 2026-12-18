@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="claude:search" content="이현진 pp 마스터 · AI 콘텐츠 마케터">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이현진 · AI Content Marketer</title>
+<meta name="description" content="이현진 · 콘텐츠 마케터 — 에이전시(배스킨라빈스·현대백화점)와 뷰티 브랜드 믹순 AI 콘텐츠 파트장. 프로젝트 6개와 대표 영상 10개.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{--bg:#ececea;--ink:#0d0d0d;--mute:#6f6f6b;--line:#d3d3cf;--paper:#fff;--acc:#e0301e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:clip}
+a{color:inherit}
+button{font-family:inherit;color:inherit}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:500;background:transparent;text-decoration:none}
+/* hero */
+.hero{position:relative;height:100vh;min-height:620px;display:flex;flex-direction:column;padding:28px 32px 30px;overflow:hidden}
+.hbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:0}
+.htext{display:flex;align-items:flex-start;position:relative;z-index:60;padding-right:24px}
+.top{position:relative;display:flex;justify-content:space-between;z-index:60}
+.stagewrap{position:relative;min-height:0}
+.stage{position:absolute;left:0;top:0;width:300px;height:220px;transform-origin:0 0;z-index:5}
+.trail{position:absolute;inset:0;z-index:20;pointer-events:none}
+.folder{position:absolute;left:0;top:0;width:220px;height:170px;z-index:30;pointer-events:none}
+.folder .back{position:absolute;inset:0;border-radius:14px;background:#8f8f8c}
+.folder .back:before{content:"";position:absolute;left:0;top:-16px;width:90px;height:30px;border-radius:12px 12px 0 0;background:#8f8f8c}
+.folder .front{position:absolute;left:0;right:0;bottom:0;height:128px;border-radius:14px;background:linear-gradient(#c9c9c6,#b9b9b6);box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.folder.backlayer{z-index:1}
+.cursor{position:absolute;left:150px;top:118px;width:42px;z-index:40;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(4px,4px)}}
+.caption{position:absolute;left:8px;top:192px;font-size:15px;white-space:nowrap}
+.fan{position:absolute;left:96px;top:-26px;z-index:20}
+.fc{position:absolute;left:0;top:0;width:120px;height:166px;margin:0;padding:0;border-radius:14px;overflow:hidden;background:#fff;pointer-events:auto;
+  box-shadow:0 10px 24px rgba(0,0,0,.18);transform-origin:50% 50%;opacity:0;
+  transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity .5s,box-shadow .3s;cursor:pointer;border:0}
+.fc img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.fc.ghost{background:#bdbdba;cursor:default}
+.fc .lab{position:absolute;left:8px;right:8px;bottom:8px;font-size:11px;font-weight:600;color:#fff;background:rgba(13,13,13,.72);border-radius:8px;padding:4px 7px;opacity:0;transition:opacity .2s}
+.fc:not(.ghost):hover{box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.fc:not(.ghost):hover .lab{opacity:1}
+.title{position:relative;margin:0;font-weight:900;letter-spacing:-.045em;line-height:.86;font-size:clamp(52px,min(7.4vw,15vh),150px)}
+.title small{display:block;font-size:clamp(14px,1.3vw,18px);letter-spacing:0;font-weight:500;line-height:1.5;margin-bottom:18px;max-width:440px;color:var(--ink)}
+.scrollhint{position:absolute;right:34px;bottom:34px;font-size:13px;color:var(--mute)}
+/* project folders */
+.folders{display:grid;grid-template-columns:repeat(4,1fr);gap:46px 26px}
+.pf{position:relative;display:block;width:100%;border:0;background:none;cursor:pointer;text-align:left;aspect-ratio:1.3;padding:0}
+.pf .bk{position:absolute;inset:16% 0 0 0;border-radius:16px;background:#8f8f8c}
+.pf .bk:before{content:"";position:absolute;left:0;top:-16px;width:40%;height:30px;border-radius:13px 13px 0 0;background:#8f8f8c}
+.pf .pp{position:absolute;left:16%;top:-2%;width:50%;height:78%;border-radius:12px;overflow:hidden;background:var(--paper);box-shadow:0 8px 20px rgba(0,0,0,.18);transform-origin:50% 120%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.pf .pp img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.pf .pp:nth-of-type(2){left:25%;transform:rotate(3deg)}
+.pf .pp:nth-of-type(3){left:34%;transform:rotate(7deg)}
+.pf:hover .pp:nth-of-type(1),.pf:focus-visible .pp:nth-of-type(1){transform:translate(-22%,-14%) rotate(-12deg)}
+.pf:hover .pp:nth-of-type(2),.pf:focus-visible .pp:nth-of-type(2){transform:translate(0,-20%) rotate(0deg)}
+.pf:hover .pp:nth-of-type(3),.pf:focus-visible .pp:nth-of-type(3){transform:translate(22%,-14%) rotate(12deg)}
+.pf .fr{position:absolute;left:0;right:0;bottom:0;height:50%;border-radius:16px;background:linear-gradient(#d0d0cd,#bdbdba);padding:16px 18px;display:flex;flex-direction:column;justify-content:flex-end}
+.pf .fr i{font-style:normal;font-size:13px;font-weight:800;color:#4a4a47}
+.pf .fr b{font-size:clamp(17px,1.6vw,23px);font-weight:800;letter-spacing:-.025em;line-height:1.2;margin-top:2px}
+.pf .fr em{font-style:normal;font-size:14px;color:#2a2a28;margin-top:5px;line-height:1.4}
+.pf:hover .fr{background:linear-gradient(#dadad7,#c7c7c4)}
+.pcap{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:13px;color:var(--mute)}
+/* brand rows */
+.br{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,3fr);gap:36px;padding:48px 0;border-top:1.5px solid var(--ink);align-items:start}
+.br .bn i{font-style:normal;font-size:14px;font-weight:800;color:var(--mute)}
+.br .bn h3{font-size:clamp(36px,4.4vw,64px);font-weight:900;letter-spacing:-.045em;line-height:1;margin-top:6px}
+.br .bn p{margin-top:12px;font-size:15px;color:#333;line-height:1.55}
+.br .bn .hk{margin-top:16px;font-size:18px;font-weight:700;line-height:1.45}
+.br .bm{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 20px}
+.br .bm b{display:block;font-size:clamp(28px,3vw,42px);font-weight:900;letter-spacing:-.04em;line-height:1.05}
+.br .bm span{display:block;margin-top:6px;font-size:14px;color:#333;line-height:1.4}
+.br .bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.br .bs a{font-size:13px;border:1px solid #9a9a96;border-radius:999px;padding:4px 10px;text-decoration:none}
+.br .bs a:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.br .bi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.br .bi img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:12px;display:block;background:#fff}
+.br .bi a.go{grid-column:1/-1;text-align:center;margin-top:6px}
+@media (max-width:1100px){.br{grid-template-columns:1fr 1fr}.br .bi{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}}
+@media (max-width:760px){.br{grid-template-columns:1fr;gap:22px;padding:36px 0}.br .bi{grid-template-columns:repeat(2,1fr)}}
+/* points */
+.csum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:36px;padding:28px 0 18px;align-items:end}
+.hero1 b{display:block;color:var(--acc);font-size:clamp(52px,6.2vw,96px);font-weight:900;letter-spacing:-.05em;line-height:.95}
+.hero1 span{display:block;margin-top:10px;font-size:15px;font-weight:700;line-height:1.4}
+.hero1.big b{font-size:clamp(64px,8vw,128px)}
+p.sit{font-size:15px!important;color:#444;line-height:1.6;padding:0 0 26px;border-bottom:1px solid var(--line)}
+p.sit em{font-style:normal;font-weight:800;font-size:12px;border:1px solid #9a9a96;border-radius:999px;padding:2px 8px;margin-right:10px;vertical-align:2px}
+.br .bx{display:flex;flex-direction:column;gap:26px}
+.pk{margin-top:10px}.pk b{display:block;color:var(--acc);font-size:clamp(40px,4.4vw,64px);font-weight:900;letter-spacing:-.05em;line-height:1}
+.pk span{display:block;margin-top:8px;font-size:14.5px;font-weight:700;line-height:1.4}
+.ptl .pk+small{margin-top:14px}
+.pt.nomedia .ptm:empty{display:none}
+.csum .sit{font-size:17px;line-height:1.65}
+.pt{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:40px;padding:48px 0;border-bottom:1px solid var(--line);align-items:start;scroll-margin-top:80px}
+.ptl{position:sticky;top:84px}
+.ptl i{font-style:normal;font-size:14px;font-weight:800;color:var(--ink)}
+.ptl h3{margin-top:6px;font-size:clamp(22px,2.2vw,30px);font-weight:900;letter-spacing:-.035em;line-height:1.2}
+.ptl small{display:block;margin-top:6px;font-size:13.5px;color:var(--mute)}
+.ptl p{margin-top:10px;font-size:15px;line-height:1.65;color:#333}
+.ptn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin-top:20px}
+.ptn b{display:block;font-size:clamp(22px,2.2vw,30px);font-weight:900;letter-spacing:-.035em;line-height:1.1}
+.ptn span{display:block;margin-top:4px;font-size:12.5px;color:#444;line-height:1.4}
+.plk{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.plk .btn{font-size:13px;padding:6px 13px}
+.ptm>*+*{margin-top:18px}
+.pvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pv{margin:0}.pvb{position:relative}
+.pv video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;display:block}
+.vw{position:absolute;left:8px;top:8px;background:rgba(13,13,13,.82);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;pointer-events:none}
+.pig{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.pi{margin:0;grid-column:span 2}.pi.wide{grid-column:1/-1}.pi.half{grid-column:span 3}
+.pi img{width:100%;height:auto;display:block;border-radius:10px;background:#fff}
+.pi:not(.wide):not(.half) img{aspect-ratio:1/1;object-fit:cover;object-position:top}
+.pi.half img{aspect-ratio:16/11;object-fit:cover;object-position:top left}
+.pi.fit img{object-fit:contain;object-position:center;padding:4% 5%;box-sizing:border-box}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:10px;align-items:stretch}
+.baa{align-self:center}
+.bac{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.4)}
+.bac.aft{border:2px solid var(--ink)}
+.bat{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:#bdbdba;color:#222}
+.aft .bat{background:var(--ink);color:var(--bg)}
+.bai{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}
+.bai img{width:100%;height:250px;object-fit:contain;background:#fff;border-radius:8px;display:block}
+.bac p{margin-top:8px;font-size:13.5px;font-weight:700}
+.baa{font-size:26px;font-weight:900;text-align:center}
+.bub{margin:0}
+.bubw{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:0}
+.bimg{position:relative}
+.bimg img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}
+.bnotes{position:relative}
+.ln{position:absolute;height:0;border-top:2px dashed #ff3d7f;right:0}
+.hlb{position:absolute;border:3px solid #ff3d7f;border-radius:8px;background:rgba(255,61,127,.08)}
+.say{position:absolute;left:10px;right:0;transform:translateY(-4px);background:#ff3d7f;color:#fff;font-size:13px;font-weight:800;line-height:1.35;padding:7px 11px;border-radius:12px 12px 12px 2px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.say.cm{background:#fff;color:#111;border:2px solid #111;font-weight:700}
+@media (max-width:900px){.pt,.csum{grid-template-columns:1fr;gap:20px}.ptl{position:static}.pig{grid-template-columns:repeat(2,minmax(0,1fr))}.bubw{grid-template-columns:minmax(0,1fr) 120px}.say{font-size:11.5px}}
+/* sections */
+section{padding:100px 32px;border-top:1.5px solid var(--ink)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:40px;flex-wrap:wrap}
+.sh h2{font-size:clamp(40px,6vw,84px);font-weight:900;letter-spacing:-.04em;line-height:.95}
+.sh p{max-width:520px;font-size:16px;line-height:1.7;color:#333}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink)}
+.num{padding:26px 18px 24px 0;border-right:1px solid var(--line)}
+.num+.num{padding-left:18px}
+.num:last-child{border-right:0}
+.num b{display:block;font-size:clamp(40px,5vw,72px);font-weight:900;letter-spacing:-.04em;line-height:1}
+.num span{display:block;margin-top:12px;font-size:15px;color:#333;line-height:1.45}
+.num i{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:4px}
+.why{display:grid;grid-template-columns:repeat(3,1fr);margin-top:46px;border-top:1.5px solid var(--ink)}
+.why div{padding:22px 22px 0 0}
+.why div+div{padding-left:22px;border-left:1px solid var(--line)}
+.why h4{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.why p{font-size:15px;line-height:1.65;color:#222}
+.note{margin-top:18px;font-size:13px;color:var(--mute)}
+/* x */
+.plist{border-top:1.5px solid var(--ink)}
+.prow{display:grid;grid-template-columns:70px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:20px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);text-decoration:none;cursor:pointer;transition:background .2s,padding .2s}
+.prow:hover{background:#e2e2df;padding-left:12px;padding-right:12px}
+.prow .n{font-weight:900;font-size:28px;letter-spacing:-.03em}
+.prow h3{font-size:clamp(19px,1.8vw,26px);font-weight:800;letter-spacing:-.025em;line-height:1.2}
+.prow .o{font-size:14px;color:var(--mute);line-height:1.45}
+.prow .r{font-size:16px;font-weight:700;line-height:1.4}
+.prow .a{font-size:24px;text-align:right}
+/* videos */
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1100px}
+.vt{cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit}
+.vt .vb{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#cfcfcc;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.vt .vb img,.vt .vb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vt .vb video{opacity:0;transition:opacity .2s}
+.vt.playing .vb video{opacity:1}
+.vt:hover .vb{transform:translateY(-6px);box-shadow:0 18px 36px rgba(0,0,0,.18)}
+.vt .c{position:absolute;left:10px;top:10px;z-index:2;font-size:11.5px;font-weight:700;background:rgba(13,13,13,.78);color:#fff;border-radius:999px;padding:3px 9px}
+.vt h3{margin-top:10px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.vt p{margin-top:3px;font-size:13px;color:#444;line-height:1.45}
+/* career */
+.tl{border-top:1.5px solid var(--ink)}
+.tr{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1.4fr);gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
+.tr .d{font-weight:800;font-size:15px}
+.tr h4{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.tr h4 small{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-top:4px}
+.tr p{font-size:15px;line-height:1.65;color:#222}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);margin-top:50px;border-top:1.5px solid var(--ink)}
+.skills div{padding:20px 20px 0 0}
+.skills div+div{padding-left:20px;border-left:1px solid var(--line)}
+.skills h4{font-size:15px;color:var(--mute);font-weight:600;margin-bottom:10px}
+.skills p{font-size:16px;line-height:1.7;font-weight:500}
+/* archive */
+.arc summary{list-style:none;cursor:pointer;display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px}
+.arc summary::-webkit-details-marker{display:none}
+.agrid{columns:5 220px;column-gap:16px;margin-top:30px}
+.card{break-inside:avoid;margin-bottom:20px;display:block;text-decoration:none}
+.card .ph{border-radius:14px;overflow:hidden;background:#fff;aspect-ratio:4/5;transition:transform .3s}
+.card .ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.card .ph.txt{display:flex;align-items:flex-end;padding:18px;background:var(--ink);color:var(--bg);font-weight:900;font-size:24px;letter-spacing:-.03em;line-height:1.05}
+.card:hover .ph{transform:translateY(-5px)}
+.card h3{margin-top:10px;font-size:15px;font-weight:700}
+.card p{margin-top:3px;font-size:13px;color:#444;line-height:1.45}
+.tag{display:inline-block;font-size:12px;border:1px solid #9a9a96;border-radius:999px;padding:2px 9px;color:#333;margin:6px 6px 0 0;text-decoration:none}
+.tag.play{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+footer{padding:60px 32px;border-top:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+footer h2{font-size:clamp(40px,6vw,84px);font-weight:900;letter-spacing:-.04em;line-height:.95}
+footer .ft{margin-top:18px;font-size:16px;line-height:1.7;color:#333;max-width:560px}
+footer a.mail{display:inline-block;margin-top:18px;font-size:clamp(20px,2.4vw,32px);font-weight:800;letter-spacing:-.02em}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;display:none}
+.ov.open{display:block;animation:fade .25s}
+@keyframes fade{from{transform:translateY(12px)}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px 90px}
+.otop{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0;background:var(--bg)}
+.otop .l{display:flex;gap:8px;align-items:center}
+.btn{border:1.5px solid var(--ink);border-radius:999px;background:transparent;padding:7px 16px;font:600 14px inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.chead{padding:36px 0 34px;border-bottom:1.5px solid var(--ink)}
+.chead .k{font-size:15px;color:var(--mute)}
+.chead h2{margin-top:12px;font-size:clamp(36px,5.4vw,76px);font-weight:900;letter-spacing:-.045em;line-height:1}
+.chead .hk{margin-top:16px;font-size:clamp(18px,1.8vw,24px);font-weight:700}
+.step{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;padding:30px 0;border-bottom:1px solid var(--line)}
+.step>h3{font-size:15px;font-weight:800;letter-spacing:.02em}
+.step>h3 span{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.step .sit{font-size:clamp(17px,1.5vw,20px);line-height:1.6;max-width:820px}
+.step ol{list-style:none;counter-reset:d;max-width:860px}
+.step li{counter-increment:d;position:relative;padding:0 0 14px 38px;font-size:17px;line-height:1.6}
+.step li:before{content:counter(d,decimal-leading-zero);position:absolute;left:0;top:1px;font-weight:900;font-size:15px}
+.rgrid{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:0}
+.rgrid div{padding:4px 16px 4px 0}
+.rgrid div+div{padding-left:16px;border-left:1px solid var(--line)}
+.rgrid[style*="--n:2"] div:nth-child(3){padding-left:0;border-left:0}.rgrid[style*="--n:2"] div:nth-child(n+3){margin-top:18px}
+.rgrid b{display:block;font-size:clamp(28px,3vw,44px);font-weight:900;letter-spacing:-.04em;line-height:1.05}
+.rgrid span{display:block;margin-top:10px;font-size:14px;color:#333;line-height:1.45}
+.cv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cv figure video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block;object-fit:cover}
+figcaption{margin-top:8px;font-size:13px;color:#444;line-height:1.4}
+.extra{display:grid;gap:0}
+.extra div{padding:14px 0;border-bottom:1px solid var(--line)}
+.extra div:first-child{padding-top:0}
+.extra h4{font-size:16px;font-weight:800}
+.extra p{margin-top:4px;font-size:15px;line-height:1.6;color:#222}
+.blank{border:1.5px dashed #9a9a96;border-radius:14px;padding:26px;font-size:15px;line-height:1.6;color:#333;max-width:820px}
+.sidx{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:24px 0;border-bottom:1.5px solid var(--ink)}
+.sidx button{text-align:left;border:1.5px solid var(--ink);border-radius:14px;background:transparent;padding:14px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:4px}
+.sidx button:hover{background:var(--ink);color:var(--bg)}
+.sidx i{font-style:normal;font-size:12px;font-weight:800;opacity:.6}
+.sidx b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.sidx em{font-style:normal;font-size:13px;line-height:1.4;opacity:.8}
+.subp{padding-top:56px}
+.shead{padding-bottom:22px;border-bottom:1.5px solid var(--ink)}
+.shead i{font-style:normal;font-size:14px;font-weight:800;color:var(--mute)}
+.shead h3{margin-top:8px;font-size:clamp(28px,3.6vw,48px);font-weight:900;letter-spacing:-.04em;line-height:1.05}
+.shead p{margin-top:10px;font-size:15px;color:var(--mute)}
+.scg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.sc{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(255,255,255,.35)}
+.sci img{width:120px;height:150px;object-fit:cover;object-position:top;border-radius:10px;display:block;background:#fff}
+.scb i{font-style:normal;font-size:12px;font-weight:800;color:var(--mute)}
+.scb h4{margin-top:4px;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.scb p{margin-top:6px;font-size:14px;line-height:1.55;color:#333}
+.scn{display:flex;gap:18px;margin-top:10px}
+.scn b{display:block;font-size:22px;font-weight:900;letter-spacing:-.03em}
+.scn span{display:block;font-size:12px;color:#444;line-height:1.35}
+.scb .tag{margin-top:10px;margin-right:4px}
+.ci{columns:4 170px;column-gap:12px}
+.ci figure{margin:0 0 14px;break-inside:avoid}
+.ci a{display:block}
+.ci img{width:100%;height:auto;display:block;border-radius:10px;background:#fff}
+.ci figcaption{font-size:12px;margin-top:5px}
+@media (max-width:760px){.scg{grid-template-columns:1fr}.ci{columns:2 140px}}
+.pnav{display:flex;gap:12px;margin-top:36px}
+.pnav button{flex:1;text-align:left;border:1.5px solid var(--ink);border-radius:16px;background:transparent;padding:16px 18px;font:inherit;cursor:pointer}
+.pnav button:last-child{text-align:right}
+.pnav small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
+.pnav b{font-size:17px}
+.mhead{margin:28px 0}
+.mhead h2{font-size:clamp(32px,4.6vw,60px);font-weight:900;letter-spacing:-.04em;line-height:1}
+.mhead p{margin-top:12px;font-size:17px;line-height:1.6}
+.shots img{width:100%;height:auto;display:block;border-radius:14px;margin-bottom:20px;background:#fff}
+.lb{position:fixed;inset:0;z-index:120;background:rgba(13,13,13,.92);display:none;align-items:center;justify-content:center;gap:28px;padding:24px}
+.lb.open{display:flex}
+.lb video{max-height:88vh;max-width:min(92vw,520px);border-radius:16px;background:#000}
+.lb .cap{color:#eee;max-width:300px}
+.lb .cap h3{font-size:24px;font-weight:800;letter-spacing:-.02em;color:#fff;margin-top:14px}
+.lb .cap p{margin-top:10px;font-size:15px;line-height:1.6}
+.lb .x{position:absolute;right:22px;top:18px;border:1.5px solid #fff;color:#fff;background:transparent;border-radius:999px;padding:7px 16px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+@media (max-width:1100px){.folders{grid-template-columns:repeat(2,1fr)}.sidx{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid{grid-template-columns:1fr;gap:40px}.vgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.hero{height:auto;min-height:100vh;padding:20px 20px 26px}.hbody{grid-template-columns:1fr}.stagewrap{order:-1;height:470px}.caption{display:none}.htext{padding-right:0;margin-top:10px}.top{margin-bottom:12px}.scrollhint{display:none}.folders{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){
+ .hero{padding:20px 18px 30px}
+ section{padding:70px 18px}
+ .folders{grid-template-columns:repeat(2,1fr);gap:30px 16px}
+ .nums,.rgrid{grid-template-columns:repeat(2,1fr)}
+ .num:nth-child(3),.rgrid div:nth-child(3){padding-left:0;border-left:0}
+ .num:nth-child(2){border-right:0}
+ .rgrid div{padding-bottom:18px}
+ .why,.skills{grid-template-columns:1fr}
+ .why div+div,.skills div+div{padding-left:0;border-left:0}
+ .prow{grid-template-columns:44px minmax(0,1fr) 24px;gap:12px}
+ .prow .o,.prow .r{grid-column:2}
+ .prow .a{grid-row:1;grid-column:3}
+ .vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tr{grid-template-columns:1fr;gap:8px}
+ .step{grid-template-columns:1fr;gap:12px}
+ .cv{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wrap{padding:0 18px 70px}
+ .lb{flex-direction:column}.lb .cap{max-width:92vw}
+ footer{padding:50px 18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="top"><span class="pill">© 2026</span><span class="pill">이현진 · Hyunjin Lee</span></div>
+  <div class="hbody">
+  <div class="htext"><h1 class="title"><small>콘텐츠를 직접 만들고, 성과를 읽고, 팀이 반복할 기준으로 정리하는 마케터. 배스킨라빈스·현대백화점을 거쳐 믹순 AI 콘텐츠 파트장.</small>AI Content<br>Works</h1></div>
+  <div class="stagewrap" id="sw"></div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="folder backlayer"><div class="back"></div></div>
+    <div class="folder"><div class="front"></div></div>
+    <svg class="cursor" viewBox="0 0 40 46"><path d="M4 3 L4 36 L13 28 L19 42 L25 39 L19 26 L31 26 Z" fill="#fff" stroke="#0d0d0d" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div class="caption">ai content-folio 2026</div>
+  </div>
+  <div class="trail" id="fan"></div>
+  <a class="scrollhint" href="#projects">↓ 프로젝트 폴더 열기</a>
+</header>
+
+<section id="projects">
+  <div class="sh"><h2>Projects</h2><p>브랜드 4곳. 폴더를 열거나 아래로 내려 한눈에 보기.</p></div>
+  <div class="folders" id="folders"></div>
+</section>
+<section id="brands" style="padding-top:20px;border-top:0">
+  <div id="blist"></div>
+</section>
+
+
+
+
+
+<section id="videos">
+  <div class="sh"><h2>Videos</h2><p>조회수 높은 순 대표 영상. 마우스를 올리면 재생되고, 누르면 소리와 함께 크게 볼 수 있다.</p></div>
+  <div class="vgrid" id="vgrid"></div>
+</section>
+
+<section id="career">
+  <div class="sh"><h2>Career</h2></div>
+  <div class="tl">
+    <div class="tr"><div class="d">2026.06 – 현재</div><h4>믹순 (mixsoon)<small>뷰티 브랜드 · 전략팀 AI 콘텐츠 파트장</small></h4><p>AI 인플루언서 계정 운영으로 입사, 3개월 만에 파트장. 파트 성과 보고, 양산 체계, 광고 소재 테스트, 상세페이지 개편, 대시보드·자동화, 순디 스노우 빌리지, 2027 사업계획.</p></div>
+    <div class="tr"><div class="d">2023.01 – 2024.04</div><h4>더에스엠씨그룹<small>디지털 마케팅 에이전시 · AE</small></h4><p>배스킨라빈스 인스타그램 12개월 주실무(기획·촬영 디렉팅·카피·리포팅). 현대백화점 카드뉴스·전시 릴스·광고 소재 기획.</p></div>
+    <div class="tr"><div class="d">2022.06 – 2022.08</div><h4>디지털트렌드코리아<small>인턴</small></h4><p>MZ 노트북 파우치 브랜드 At Your Place 기획. 광고 소재 A/B, 채널, 랜딩페이지 테스트와 GA 분석.</p></div>
+    <div class="tr"><div class="d">학력</div><h4>숭실사이버대학교<small>뷰티미용예술학과 졸업 · 2024.02</small></h4><p>명지전문대학 뷰티매니지먼트과 졸업 · 2022.02</p></div>
+  </div>
+  <div class="skills">
+    <div><h4>기획</h4><p>SNS 운영 · 캠페인 · 촬영 디렉팅 · 광고 소재 · 캐릭터 IP · 브랜드 기획</p></div>
+    <div><h4>제작</h4><p>Photoshop · Premiere Pro · Figma · Nano Banana · Flow · Claude · 웹 프로토타입</p></div>
+    <div><h4>데이터 · 자동화</h4><p>Meta Ads · TikTok Shop · Google Ads · GA · GTM · BigQuery · Apps Script<br><span style="color:var(--mute);font-size:14px">Google AI Fundamentals · GTQ 1급</span></p></div>
+  </div>
+</section>
+
+
+
+<footer><div><h2>매운 세상에<br>당찬 마케터</h2><p class="ft">이분법적인 매운(辛) 세상에 감성을 더해주는 콘텐츠는 당(糖)이라 생각합니다.<br>야무지고 올찬, 당찬 모습으로.</p><a class="mail" href="mailto:zinizay@gmail.com">zinizay@gmail.com</a></div><a class="pill" href="#">↑ 맨 위로</a></footer>
+
+<div class="ov" id="case" role="dialog" aria-modal="true"><div class="wrap" id="cbody"></div></div>
+<div class="ov" id="modal" role="dialog" aria-modal="true"><div class="wrap">
+  <div class="otop"><span class="pill" id="mcat"></span><button class="btn" id="mclose">닫기 ✕</button></div>
+  <div class="mhead"><h2 id="mname"></h2><p id="mdesc"></p><div id="mmeta"></div></div>
+  <div class="shots" id="shots"></div>
+</div></div>
+<div class="lb" id="lb"><button class="x" id="lbx">닫기 ✕</button><video id="lbv" controls playsinline></video><div class="cap"><span class="pill" style="color:#fff;border-color:#fff" id="lbc"></span><h3 id="lbn"></h3><p id="lbd"></p></div></div>
+
+<script>
+const P=[{"id": "mixsoon", "no": "01", "short": "믹순", "title": "믹순 · AI 콘텐츠 파트장", "org": "믹순 (mixsoon) · 2026.06–현재", "role": "AI 콘텐츠 파트장 · 입사 3개월 만에 파트장", "hook": "AI 캐릭터 계정 최고 조회 1,110만, AI 소재 ROAS 2.7배", "hero": ["1,110만", "Soya 릴스 최고 조회 (디렉팅 · 12/15 기준)"], "papers": ["img/site_1.jpg", "vid/c711.jpg", "vid/n805.jpg"], "situation": "AI 캐릭터 계정 운영으로 입사, 3개월 만에 파트장. 계정 · 광고 소재 · 제작 체계 · 캠페인 담당.", "results": [["17배", "Soya 팔로워 311 → 5,302 (디렉팅)"], ["80.5만", "Nari 최고 조회 (직접 운영)"], ["2.7배", "AI 소재 ROAS (인플루언서 소재 대비)"], ["5시간 → 1시간", "콘텐츠 1건 제작 시간"]], "points": [{"t": "AI 캐릭터 Soya", "sub": "팀원 운영 계정 · 콘셉트 · 포맷 디렉팅", "key": ["17배", "팔로워 311 → 5,302"], "did": "캐릭터 콘셉트와 참여형 · 공감형 포맷 방향 디렉팅.", "nums": [["1,110만", "릴스 최고 조회"]], "media": []}, {"t": "AI 캐릭터 Nari · Calla", "sub": "직접 기획 · 운영", "key": ["80.5만", "Nari 최고 조회"], "did": "피부 고민 · 직장인 공감을 밈으로 풀고, 시리즈 안에서 제품을 서서히 노출.", "nums": [["71.1만", "Calla 최고 조회"], ["62만", "Nari 두 번째 최고 조회"]], "media": [{"t": "vid", "k": "n805"}, {"t": "vid", "k": "c711"}, {"t": "vid", "k": "n620"}, {"t": "vid", "k": "c358"}], "links": [["▶ Nari 릴스", "https://www.instagram.com/reel/DcapW1bNxmr/"], ["▶ Calla 릴스", "https://www.instagram.com/reel/DbSiMjitNff/"], ["▶ GUWM 시리즈", "https://www.instagram.com/reel/Db-UoAON2bw/"]]}, {"t": "광고 소재 테스트", "sub": "파트 테스트 리딩 + 직접 제작", "key": ["2.7배", "AI 소재 ROAS (인플루언서 소재 대비)"], "did": "변수 하나만 바꾸는 주간 테스트로 매출 소재 기준 정리. 미국 · 멕시코 · 일본 현지화.", "nums": [["236%", "일본 Qoo10 소재 ROAS"], ["14개", "4주간 검증한 변수"]], "media": [{"t": "vid", "k": "v17"}, {"t": "vid", "k": "v13"}, {"t": "img", "src": "img/4Stv_1.jpg", "cap": "변수 실험 보드", "w": 1200, "h": 2734}, {"t": "img", "src": "img/m_bna.jpg", "cap": "상세페이지용 B&A 이미지", "w": 1200, "h": 975}]}, {"t": "AX · 제작 체계와 자동화", "sub": "매니페스트 · 배너 자동화 · 성과보드", "key": ["5시간 → 1시간", "콘텐츠 1건 제작 시간"], "did": "제작을 영상별 매니페스트로 표준화. 배너는 요청서 하나로 자동 제작, 성과는 보드에서 바로 확인.", "nums": [["2,498건", "11월 자동 발행"], ["10분", "주간 보고 준비 (2~3시간에서)"]], "media": [{"t": "img", "src": "img/c_prompt1.jpg", "cap": "영상 제작 매니페스트 (80.5만 조회 영상)", "half": 1, "w": 1500, "h": 960}, {"t": "img", "src": "img/c_prompt2.jpg", "cap": "배너 자동화 프로젝트 지침", "half": 1, "w": 1500, "h": 800}, {"t": "img", "src": "img/bn3.jpg", "cap": "자동 제작 배너 · 정방형", "w": 1200, "h": 1200}, {"t": "img", "src": "img/bn2.jpg", "cap": "사이즈 베리 · 960x1200", "w": 960, "h": 1200}, {"t": "img", "src": "img/bn1.jpg", "cap": "사이즈 베리 · 1200x628", "w": 1200, "h": 628}, {"t": "img", "src": "img/dflow.jpg", "cap": "데이터 흐름: 생성 → 업로드 → 수집 → 대시보드", "half": 1, "w": 1500, "h": 933}, {"t": "img", "src": "img/board_1.jpg", "cap": "성과보드: 계정 · 콘텐츠 성과를 한 화면에", "half": 1, "w": 1740, "h": 2095}]}, {"t": "순디 스노우 빌리지 · 시즌 1", "sub": "블프 웹 3D 캠페인 · 2026.11", "key": ["2,903", "방문, 기획부터 배포까지 단독"], "did": "마스코트 순디를 IP로 키우는 캠페인. 기획 · 제작 · 배포 · 구매 추적 직접.", "nums": [["55%", "마을 입장률"], ["0.65%", "자사몰 구매 전환"]], "media": [{"t": "img", "src": "img/sv_s1title.jpg", "fit": 1, "cap": "시즌 1 타이틀 · Soondy's Snow Village", "half": 1, "w": 1600, "h": 900}, {"t": "img", "src": "img/sv_orig.jpg", "cap": "원본 KV", "half": 1, "w": 1600, "h": 905}, {"t": "img", "src": "img/site_1.jpg", "cap": "실제 배포된 3D 마을", "w": 1920, "h": 1440}, {"t": "vid", "k": "v24"}, {"t": "vid", "k": "v22"}], "links": [["▶ 3D 마을 직접 들어가보기", "play/village/"], ["▶ 멕시코 틱톡 · 순디 폴딩백", "https://www.tiktok.com/@mixsoon_mx/video/7713263722457844999"]]}, {"t": "순디 어드벤트 캘린더 · 시즌 2", "sub": "홀리데이 · 2026.12", "did": "시즌 1 마을 세계관을 이어 날짜별로 열리는 어드벤트 캘린더로 운영.", "media": [{"t": "img", "src": "img/sv_s2title.jpg", "fit": 1, "cap": "시즌 2 타이틀 · Soondy's Advent Calendar", "half": 1, "w": 1344, "h": 756}, {"t": "img", "src": "img/sv_s2kv1.jpg", "cap": "시즌 2 KV · Day 1–3 캘린더", "half": 1, "w": 1600, "h": 905}, {"t": "img", "src": "img/sv_s2kv2.jpg", "cap": "시즌 2 KV · Santa Soondy is Coming!", "wide": 1, "w": 1600, "h": 905}]}, {"t": "타 팀 요청 · 브랜드 필름", "sub": "전사 콘텐츠 허브", "key": ["채택", "Derma Booster 필름, 미국 홈페이지"], "did": "제품 설명이 부족한 구간을 AI 영상으로 보완.", "nums": [["100개 / 3주", "미국 Target 매장 영상"], ["20 / 21건", "타 팀 요청 완료"]], "media": [{"t": "vid", "k": "v09"}, {"t": "vid", "k": "v25"}]}]}, {"id": "baskin", "no": "02", "short": "배스킨라빈스", "title": "배스킨라빈스 · 스토리텔링형 피드", "org": "더에스엠씨그룹 · 2023.01–2024.01", "role": "AE · 인스타그램 12개월 전담", "hook": "인터랙션 +79.25%, 멘션 운영 전권", "hero": ["+79.25%", "인스타그램 인터랙션 (좋아요 · 저장 · 댓글)"], "papers": ["img/r_br02.jpg", "img/r_br00.jpg", "img/r_br01.jpg"], "situation": "제품 나열식 피드라 매달 신제품 사이 연결이 없고 관심이 단기에 그침.", "results": [["전권", "멘션 운영 위임"], ["라이즈 · 카멜", "협업 캠페인 현장 총괄"]], "points": [{"t": "제품 나열 → 월간 세계관 피드", "sub": "협업 IP × 시즌 이벤트", "key": ["+79.25%", "인터랙션"], "did": "협업 IP와 시즌 이벤트를 엮어 한 달을 하나의 이야기로.", "media": [{"t": "ba", "before": [{"src": "img/r_br03.jpg", "w": 1206, "h": 1200}, {"src": "img/r_br02.jpg", "w": 1206, "h": 1200}], "after": [{"src": "img/r_br01.jpg", "w": 1128, "h": 1400}, {"src": "img/r_br00.jpg", "w": 1126, "h": 1400}], "bcap": "제품 나열식", "acap": "페코 × 새학기 세계관"}]}, {"t": "밈으로 쓰는 멘션", "sub": "채널별 카피라이팅", "key": ["전권", "멘션 운영 위임"], "did": "첫 줄 유행어로 멈추게 하고, 유저가 따라 쓰는 댓글로 연결.", "media": [{"t": "bubble", "src": "img/r_br05.jpg", "cap": "카멜 협업 일일 알바 멘션", "marks": [{"box": [38, 2.5, 88, 7.6], "say": "카멜 '보통 아인교' 유행어를 첫 줄에", "pos": "r"}, {"box": [10.5, 59, 54, 70.5], "say": "💬 jhyepoyo  보통아이요😍", "pos": "r", "comment": 1}], "w": 972, "h": 974}, {"t": "bubble", "src": "img/r_br04.jpg", "cap": "그레이맛 어워드 우승작 멘션", "marks": [{"box": [12.5, 6, 72, 22.5], "say": "제품에게 말 거는 톤 + '65만 명'으로 증명", "pos": "r"}], "w": 992, "h": 438}]}, {"t": "기획부터 현장까지", "sub": "촬영 · 보정 총괄 디렉팅", "key": ["라이즈 · 카멜", "협업 캠페인 현장 총괄"], "did": "촬영 구도 · 소품 · 보정 톤 가이드 작성, 현장에서 브랜드사 · 협업사 · 촬영팀 조율.", "media": [{"t": "img", "src": "img/r_br07.jpg", "cap": "촬영 모니터 컨펌", "w": 1050, "h": 1400}, {"t": "img", "src": "img/r_br08.jpg", "cap": "세트 · 구도 세팅", "w": 1050, "h": 1400}, {"t": "img", "src": "img/r_br09.jpg", "cap": "소품 연출", "w": 1050, "h": 1400}, {"t": "img", "src": "img/r_br10.jpg", "cap": "협업 캠페인 현장 세팅", "w": 1400, "h": 1050}, {"t": "img", "src": "img/r_br11.jpg", "cap": "현장 모니터링", "w": 1050, "h": 1400}]}], "links": [["배스킨라빈스 인스타그램 ↗", "https://www.instagram.com/baskinrobbinskorea/"]]}, {"id": "hyundai", "no": "03", "short": "현대백화점", "title": "현대백화점 · 데이터로 찾은 공감 소재", "org": "더에스엠씨그룹 · 2024.01–04", "role": "AE · 블로그 · 인스타그램", "hook": "CPM −13%, 원고 수정 3회 → 1회", "hero": ["−13%", "흰디 광고 CPM (831 → 723원)"], "papers": ["img/r_hd00.jpg", "img/r_hd03.jpg", "img/r_hd08.jpg"], "situation": "흰디 광고는 귀여움 위주라 유입 정체, 블로그는 에디터마다 톤이 달라 수정 반복.", "results": [["3 → 1회", "원고 수정, 공수 60% 단축"], ["59%", "흰디 광고 18–24세 도달"], ["전권", "채널 운영 위임, 후속 캠페인 전담"]], "points": [{"t": "흰디: 귀여움 → 공감", "sub": "데이터 분석 → 가설 → 제안", "key": ["−13%", "CPM (831 → 723원)"], "did": "자존감 · 긍정 소재 유입률이 평균보다 12.5% 높은 것 확인, 현실 공감형 소재로 전환.", "nums": [["59%", "18–24세 도달"], ["+12.5%", "자존감 소재 유입률"]], "media": [{"t": "img", "src": "img/r_hd03.jpg", "cap": "아무것도 하기 싫은 날", "w": 1206, "h": 1203}, {"t": "img", "src": "img/r_hd04.jpg", "cap": "가보자 세상아", "w": 1206, "h": 1200}, {"t": "img", "src": "img/r_hd05.jpg", "cap": "정리 공감", "w": 1206, "h": 1198}, {"t": "img", "src": "img/r_hd06.jpg", "cap": "혼자여도 괜찮은 날", "w": 1206, "h": 1203}]}, {"t": "공식 블로그 개편", "sub": "더현대적인 하루", "key": ["3 → 1회", "원고 검수 · 수정"], "did": "카테고리 통폐합과 원고 가이드로 톤 정리, '현대 팝업' 검색 수요로 팝업 섹션 신설.", "nums": [["−60%", "수정 공수"]], "media": [{"t": "img", "src": "img/r_hd00.jpg", "cap": "더현대적인 하루 블로그", "wide": 1, "w": 1400, "h": 763}]}, {"t": "네이버 블로그: 카드뉴스 → 정보 탐색", "sub": "키워드 데이터 기반 SEO", "key": ["전권", "성과 기반 채널 운영 위임"], "did": "키워드 데이터로 레이아웃을 정보 탐색형으로 재설계.", "nums": [["상위권", "제작 콘텐츠 인기글 유지"]], "media": [{"t": "ba", "before": [{"src": "img/r_hd01.jpg", "w": 1400, "h": 491}], "after": [{"src": "img/r_hd02.jpg", "w": 1140, "h": 1400}], "bcap": "카드뉴스 중심", "acap": "정보 탐색형 '등산화 BEST 8'"}]}, {"t": "Moon Wish 전시", "sub": "현장 인사이트 → 방문 유도", "key": ["1.8만", "릴스 조회, 후속 캠페인 전담으로 연결"], "did": "검색 키워드로 원고 가이드 수립, 전시 특징을 살리려 직접 모델로 참여.", "media": [{"t": "img", "src": "img/r_hd08.jpg", "cap": "Moon Wish 릴스", "w": 522, "h": 814}, {"t": "img", "src": "img/r_hd07.jpg", "cap": "Moon Wish 블로그", "w": 1400, "h": 1018}], "links": [["▶ Moon Wish 릴스 ↗", "https://www.instagram.com/reel/C37LcTdR2kK/"], ["Moon Wish 블로그 ↗", "https://thehyundaiblog.com/entry/MOONWISH"]]}]}, {"id": "ayp", "no": "04", "short": "At Your Place", "title": "At Your Place · 광고 · 상세페이지 테스트", "org": "디지털트렌드코리아 인턴 · 2022.06–08", "role": "신규 브랜드 기획 · 광고 테스트", "hook": "랜딩 이탈률 13.07% 개선, CPC 288원", "hero": ["288원", "GDN CPC (목표 729원 이하)"], "papers": ["img/f_ayp2.jpg", "img/f_og.jpg", "img/f_ayp.jpg"], "situation": "MZ 타깃 신규 브랜드 노트북 파우치 기획, 소구점 → 채널 → 랜딩 3단계로 광고 효율 검증.", "results": [["+1.67%p", "목표 전환율 (3.85 → 5.52%)"], ["13.07%", "첫 10% 구간 이탈률 개선"]], "points": [{"t": "채널 테스트", "sub": "비즈보드 · GFA · GDN", "key": ["288원", "GDN CPC, 목표 729원 이하"], "did": "세 채널 CPC 비교 후 GDN 선정. 앞서 '힐링' vs '다용도' A/B로 메인 소구점 결정.", "media": [{"t": "img", "src": "img/o_ayp3.jpg", "cap": "채널 테스트", "wide": 1, "w": 1601, "h": 900}, {"t": "img", "src": "img/o_ayp2.jpg", "cap": "소구점 A/B 테스트", "wide": 1, "w": 1601, "h": 900}]}, {"t": "랜딩페이지 개선", "sub": "리디렉션 테스트", "key": ["+1.67%p", "목표 전환율 (3.85 → 5.52%)"], "did": "이탈 구간을 찾아 대안 페이지로 개선.", "nums": [["13.07%", "첫 10% 구간 이탈률 개선"]], "media": [{"t": "img", "src": "img/o_ayp4.jpg", "cap": "랜딩페이지 리디렉션 테스트", "wide": 1, "w": 1601, "h": 900}]}, {"t": "시장 · 타깃 분석", "key": ["29,900원", "판매가 (경쟁 평균 43,185원)"], "did": "20대 구매율 62%, 2030 여성 주타깃으로 가격 포지셔닝.", "media": [{"t": "img", "src": "img/o_ayp5.jpg", "cap": "시장 · 타깃 · 경쟁사 분석", "wide": 1, "w": 1601, "h": 900}]}, {"t": "함께 보는 브랜드 기획 · 옹침", "sub": "아산 로컬 향수 · 2020.11 · 4인 팀", "key": ["기획 100%", "콘셉트 · 네이밍 · 카피 · 패키지"], "did": "지역의 장소와 기억을 향으로 번역한 브랜드.", "media": [{"t": "img", "src": "img/o_og0.jpg", "cap": "옹침 브랜드", "w": 1601, "h": 900}, {"t": "img", "src": "img/o_og1.jpg", "cap": "네이밍 · 패키지 · QR", "w": 1601, "h": 900}]}], "links": [["At Your Place 인스타그램 ↗", "https://www.instagram.com/ayp_kr/"], ["옹침 인스타그램 ↗", "https://www.instagram.com/ongchim_asan/"]]}], W=[{"k": "board", "cat": "대시보드", "name": "성과보드", "desc": "계정·콘텐츠별 매출, 광고 성과. 보고 준비 2~3시간 → 10분", "tool": "Google Apps Script", "imgs": ["board_1", "board_2"], "sizes": [[1740, 2095], [1740, 2095]], "play": null}, {"k": "ops", "cat": "대시보드", "name": "자동화 운영실", "desc": "46개 계정 일일 발행 현황 · 발행 캘린더 · 영상 피드백", "tool": "Google Apps Script", "imgs": ["ops_1", "ops_2"], "sizes": [[1310, 1700], [1310, 1800]], "play": null}, {"k": "cal", "cat": "대시보드", "name": "계정 캘린더", "desc": "기획 계정 발행 캘린더와 계정별 성과", "tool": "Google Apps Script", "imgs": ["cal_1", "cal_2"], "sizes": [[1540, 2200], [1540, 1460]], "play": null}, {"k": "live", "cat": "대시보드", "name": "순디 스노우 빌리지 /live", "desc": "방문·참여 시간·오너먼트·공유 실시간 대시보드", "tool": "GA4 → BigQuery", "imgs": ["live_1", "live_2", "live_3"], "sizes": [[1240, 1750], [1240, 1280], [1240, 1540]], "play": null}, {"k": "sheet", "cat": "대시보드", "name": "전략팀 성과 시트", "desc": "BigQuery 연결 성과 시트 · 요약 → US·MX 주차/월별 실적 → 계정별 팔로워", "tool": "Google Sheets · BigQuery", "imgs": ["sheet_1", "sheet_2", "sheet_3"], "sizes": [[1920, 600], [1920, 1440], [600, 1440]], "play": null}, {"k": "3kxr", "cat": "성과 보고", "name": "10월 성과 페이지", "desc": "10월 파트 성과 보고", "tool": "Claude", "imgs": ["3kXR_1", "3kXR_2"], "sizes": [[1200, 2809], [1200, 2808]], "play": null}, {"k": "4stv", "cat": "성과 보고", "name": "10월 변수 실험 보드", "desc": "4주간 변수 14개 검증 · 형식보다 메시지가 매출을 만든다", "tool": "Claude", "imgs": ["4Stv_1", "4Stv_2", "4Stv_3"], "sizes": [[1200, 2734], [1200, 2734], [1200, 2733]], "play": null}, {"k": "hn3e", "cat": "성과 보고", "name": "K뷰티 US 영상 광고 보드", "desc": "미국 K뷰티 영상 광고 소재 분석 · 판매 추정", "tool": "Claude", "imgs": ["HN3e_1", "HN3e_2", "HN3e_b1", "HN3e_b2", "HN3e_3"], "sizes": [[1180, 1857], [1180, 1857], [1180, 1890], [1180, 1890], [1180, 660]], "play": null}, {"k": "7vmv", "cat": "성과 보고", "name": "숏폼 성과보드 (초기)", "desc": "숏폼 성과보드 초기 스냅샷", "tool": "Claude", "imgs": ["7vMv_1"], "sizes": [[1920, 2310]], "play": null}, {"k": "y2kh", "cat": "성과 보고", "name": "소재 성과 대시보드 시안", "desc": "개요 → 계정 보드 → 소재 탐색·A/B → 소재 상세 → 데이터 흐름", "tool": "Claude Design", "imgs": ["Y2kh_1", "Y2kh_2", "Y2kh_3", "Y2kh_4", "Y2kh_5"], "sizes": [[1392, 1530], [1392, 1248], [1392, 1723], [1392, 1044], [1498, 925]], "play": null}, {"k": "site", "cat": "순디 스노우 빌리지", "name": "운영 사이트", "desc": "실제 배포된 웹 3D 마을 (블프·홀리데이 캠페인)", "tool": "three.js · Cloud Run", "imgs": ["site_1"], "sizes": [[1920, 1440]], "play": null}, {"k": "s02", "cat": "순디 스노우 빌리지", "name": "바이럴 기획안 v5", "desc": "순디 스노우 빌리지 바이럴 기획안 · 22장", "tool": "Google Slides", "imgs": ["s02_1", "s02_2", "s02_3", "s02_4", "s02_5", "s02_6", "s02_7", "s02_8"], "sizes": [[1920, 3280], [1920, 3280], [1920, 3280], [1920, 3280], [1920, 3280], [1920, 3280], [1920, 3280], [1920, 1080]], "play": null}, {"k": "l2", "cat": "순디 스노우 빌리지", "name": "/live_2 경영 요약 · 자사몰 구매", "desc": "방문 2,903 → 입장 55% → 자사몰 구매 전환 0.65%", "tool": "GA4 → BigQuery", "imgs": ["l2_1", "l2_2", "l2_3"], "sizes": [[1240, 1940], [1240, 1400], [1240, 1410]], "play": null}, {"k": "dykl", "cat": "순디 스노우 빌리지", "name": "스노우 빌리지 E안", "desc": "E안 게임 프로토타입 (3존 아치)", "tool": "three.js", "imgs": ["DykL_1", "DykL_2"], "sizes": [[1920, 1080], [1920, 1080]], "play": "play/village-e/"}, {"k": "2cnh", "cat": "순디 스노우 빌리지", "name": "3D 맵 시안", "desc": "마을 3D 맵 · 동선 8곳", "tool": "three.js", "imgs": ["2Cnh_1"], "sizes": [[1920, 1080]], "play": "play/3dmap/"}, {"k": "9rxa", "cat": "순디 스노우 빌리지", "name": "오너먼트 스토리 시안 3안", "desc": "오너먼트 인증 스토리 카드 3안", "tool": "Claude Design", "imgs": ["9rXa_1"], "sizes": [[1860, 1090]], "play": null}, {"k": "bb42", "cat": "순디 스노우 빌리지", "name": "12월 홀리데이 이벤트 요구사항", "desc": "12월 이벤트 기능 명세", "tool": "Claude Docs", "imgs": ["BB42_1", "BB42_2"], "sizes": [[1060, 2933], [1060, 2933]], "play": null}, {"k": "hub", "cat": "순디 스노우 빌리지", "name": "작업 노드 · 개인 허브", "desc": "9개 영역 작업 지도 · 수정 기록 · 버전 기록 (v94→v107)", "tool": "HTML", "imgs": [], "sizes": [], "play": "https://zinizay-gif.github.io/soondy-nodes/soondy-nodes.html"}, {"k": "bzwp", "cat": "기획 노드", "name": "전체 노드 (통합 완성본)", "desc": "기획 출발 → 버전 히스토리 → 결과까지 한 장", "tool": "Whiteboard", "imgs": ["BzwP_1", "BzwP_2"], "sizes": [[1860, 1660], [1860, 1675]], "play": null}, {"k": "8kpd", "cat": "기획 노드", "name": "흐름 지도 · 배포 기록", "desc": "버전 기록, 장면별 비교, 결과", "tool": "Whiteboard", "imgs": ["8kpd_1"], "sizes": [[1860, 1800]], "play": null}, {"k": "fexh", "cat": "기획 노드", "name": "설계 노드", "desc": "동선·맵·화면 설계 노드", "tool": "Whiteboard", "imgs": ["Fexh_1", "Fexh_2"], "sizes": [[1690, 1260], [1690, 1390]], "play": null}, {"k": "ndei", "cat": "기획 노드", "name": "E안 노드 보드", "desc": "E안 구조 + 체크리스트 + CAMPFIRE 존", "tool": "Whiteboard", "imgs": ["NDei_1"], "sizes": [[1860, 1950]], "play": null}, {"k": "ttsn", "cat": "기획 노드", "name": "믹순 월드 기획 노드맵", "desc": "순디의 여행 — 여행 루트·NPC·체험 설계", "tool": "Whiteboard", "imgs": ["TtSn_1"], "sizes": [[1860, 1560]], "play": null}, {"k": "qfse", "cat": "기획 노드", "name": "믹순 월드 프로토타입", "desc": "순디의 여행 3D 프로토타입 (스노우 빌리지 전신)", "tool": "three.js", "imgs": ["QFsE_1", "QFsE_2"], "sizes": [[1920, 1080], [1920, 1080]], "play": "play/world/"}, {"k": "bkct", "cat": "기획 노드", "name": "역할 노드맵", "desc": "스노우 빌리지 내 역할 6개 영역 + 결과", "tool": "Whiteboard", "imgs": ["BkCT_1"], "sizes": [[1860, 1190]], "play": null}], V=[{"k": "v17", "cat": "매출 난 소재", "name": "Wrinkle Tok 앰플 · UGC형", "desc": "사람 크리에이터처럼 찍은 AI UGC 광고 소재. 실제 매출 발생", "tag": ""}, {"k": "v13", "cat": "매출 난 소재", "name": "Retidew Duo 나이트 루틴 · 멕시코", "desc": "스페인어 2단계 루틴 소재. 실제 매출 발생", "tag": ""}, {"k": "v09", "cat": "브랜드 필름", "name": "Derma Booster Pro 필름", "desc": "디바이스 브랜드 필름. 미국 공식 홈페이지·광고에 채택", "tag": ""}, {"k": "v24", "cat": "캠페인", "name": "순디 블랙프라이데이 미션", "desc": "순디 캐릭터 시네마틱 숏폼 (블프 할인 공개)", "tag": ""}, {"k": "v16", "cat": "브랜드 필름", "name": "PDRN 콜라겐 · 하트 글래스 스킨", "desc": "제형 질감과 결과를 한 장면에 보여주는 비주얼", "tag": ""}, {"k": "v15", "cat": "브랜드 필름", "name": "3D 캐릭터 무드 필름", "desc": "3D 인형 캐릭터로 만든 스킨케어 무드 영상", "tag": ""}, {"k": "v18", "cat": "브랜드 필름", "name": "PDRN 레티날 세럼 클로즈업", "desc": "입술·피부 클로즈업으로 사용 전후를 보여주는 소재", "tag": ""}, {"k": "v11", "cat": "브랜드 필름", "name": "라이프스타일 필름", "desc": "제품을 일상 장면에 녹인 라이프스타일 컷", "tag": ""}, {"k": "v10", "cat": "브랜드 필름", "name": "베이스 메이크업 비주얼", "desc": "메이크업 위 피부 표현을 보여주는 뷰티 비주얼", "tag": ""}, {"k": "v08", "cat": "브랜드 필름", "name": "IR 영상 · 7개 언어", "desc": "미국·멕시코·독일·프랑스·포르투갈·러시아·UAE 자막 버전 중 영어판", "tag": ""}, {"k": "v12", "cat": "밈 · 캐릭터", "name": "웜뱃 밈 · 오피스 메이크업", "desc": "직장인 공감 밈에 제품을 녹인 캐릭터 영상", "tag": ""}, {"k": "v21", "cat": "밈 · 캐릭터", "name": "웜뱃 밈 · 30초마다", "desc": "'Me every 30 seconds at work' 공감 밈", "tag": ""}, {"k": "v14", "cat": "밈 · 캐릭터", "name": "곰 캐릭터 밈", "desc": "선풍기 앞 곰 캐릭터 밈 숏폼", "tag": ""}, {"k": "v20", "cat": "캠페인", "name": "블프 포토부스 카드", "desc": "블프 할인율을 카드로 꺼내 보여주는 숏폼", "tag": ""}, {"k": "v22", "cat": "캠페인", "name": "블프 버스 정류장 광고", "desc": "정류장 광고판 카운트다운 형식의 블프 티저", "tag": ""}, {"k": "v23", "cat": "캠페인", "name": "콩 에센스 USP · 낫토", "desc": "원료(발효 콩) USP를 5일 사용기로 풀어낸 소재", "tag": ""}, {"k": "v01", "cat": "자동화 양산", "name": "자동화 · mae__bennett", "desc": "계정 페르소나(겨울 엄마) × 시카 크림. 자동화 파이프라인으로 매일 생산", "tag": ""}, {"k": "v02", "cat": "자동화 양산", "name": "자동화 · the.deal.counter", "desc": "딜 계정 페르소나 × 시카 크림 3개 묶음", "tag": ""}, {"k": "v03", "cat": "자동화 양산", "name": "자동화 · zoom.in.jumi", "desc": "스키장 셀카 × 시카 크림", "tag": ""}, {"k": "v04", "cat": "자동화 양산", "name": "자동화 · 블프 60% (US)", "desc": "기차 안 셀카 × 모공 블러링 크림 블프 오퍼", "tag": ""}, {"k": "v05", "cat": "자동화 양산", "name": "자동화 · 출근 전 루틴 (US)", "desc": "오피스 페르소나 × 시카 크림", "tag": ""}, {"k": "v06", "cat": "자동화 양산", "name": "자동화 · 블프 50% (MX)", "desc": "스페인어 × 빈 크림 블프 오퍼", "tag": ""}, {"k": "v07", "cat": "자동화 양산", "name": "자동화 · 겨울 건조 (MX)", "desc": "스페인어 × 빈 크림", "tag": ""}, {"k": "v25", "cat": "리테일", "name": "Target 매장 영상 · New finds", "desc": "미국 Target 매장용 월간 신제품 영상. 3주 동안 100개 제작", "tag": ""}, {"k": "n805", "cat": "AI 캐릭터", "name": "Nari · 여드름 루프 밈", "desc": "직접 기획·운영. 자막 고정 클로즈업 밈 포맷", "views": "80.5만"}, {"k": "c711", "cat": "AI 캐릭터", "name": "Calla · 스낵 실패 밈", "desc": "직접 기획·운영. 일상 공감형 캐릭터 콘텐츠", "views": "71.1만"}, {"k": "n620", "cat": "AI 캐릭터", "name": "Nari · still getting acne", "desc": "계정 최고 성과 포맷의 원형", "views": "62만"}, {"k": "c358", "cat": "AI 캐릭터", "name": "Calla · 바세린 루틴", "desc": "루틴 속에 제품을 서서히 노출", "views": "35.8만"}], SEL=["n805", "c711", "n620", "c358"];
+const $=s=>document.querySelector(s);
+const vid=k=>V.find(x=>x.k===k);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// card trail that falls out of the folder along a curve (never over text)
+const FAN=["n805","c711","v24","v09","n620","v17","v16","c358","v22","v15","v13"];
+const fan=$("#fan");
+FAN.forEach((k,i)=>{const w=vid(k);if(!w)return;const b=document.createElement("button");b.className="fc";
+ b.innerHTML=`<img src="vid/${k}.jpg" alt="${esc(w.name)}"><span class="lab">${esc(w.name)}</span>`;b.onclick=()=>openV(k);fan.appendChild(b)});
+for(let j=0;j<5;j++){const g=document.createElement("div");g.className="fc ghost";g.style.background=["#c9c9c6","#c4c4c1","#b7b7b4","#ababa8","#a0a09d"][j];fan.appendChild(g)}
+const fcs=[...fan.children];
+function spline(pts,n){const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+ for(let t=0;t<1;t+=1/n){const t2=t*t,t3=t2*t;out.push([0,1].map(d=>.5*((2*p1[d])+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3)))}}
+ out.push(pts[pts.length-1]);return out}
+let laid=false,POS=[];
+function layoutTrail(){const hero=document.querySelector(".hero"),hr=hero.getBoundingClientRect(),W=hr.width,H=hr.height,mob=innerWidth<=860;
+ const st=$("#stage"),sw=$("#sw"),sr=sw.getBoundingClientRect(),ht=document.querySelector(".htext"),hb=document.querySelector(".hbody");
+ let pts,cw,fx,fy,fs,tr;
+ if(!mob){cw=Math.max(96,Math.min(140,W*.075));fs=Math.max(.6,Math.min(.9,W/1800));fx=W*.03;fy=Math.max(112,H*.13);
+  const gap=fy+(192+24)*fs+30-(hb.getBoundingClientRect().top-hr.top);ht.style.paddingTop=Math.max(0,gap)+"px";
+  tr=ht.querySelector(".title").getBoundingClientRect();
+  const fcy=(fy+60*fs)/H;
+  pts=[[fx/W+.12*fs,fcy],[.26,fcy-.01],[.46,fcy+.005],[.64,fcy+.04],[.76,fcy+.16],[.80,.62],[.81,.86]].map(q=>[q[0]*W,q[1]*H])}
+ else{ht.style.paddingTop="";tr=ht.querySelector(".title").getBoundingClientRect();const oy=sr.top-hr.top,h=sr.height;cw=Math.max(64,Math.min(90,W*.21));fs=.42;fx=W*.03;fy=oy+4;
+  pts=[[.18,.12],[.42,.15],[.62,.28],[.74,.50],[.76,.80]].map(q=>[q[0]*W,oy+q[1]*h])}
+ st.style.transform=`scale(${fs})`;st.style.left=fx+"px";st.style.top=fy+"px";
+ const ch=cw*1.38,sp=spline(pts,40);const L=[0];for(let i=1;i<sp.length;i++)L.push(L[i-1]+Math.hypot(sp[i][0]-sp[i-1][0],sp[i][1]-sp[i-1][1]));
+ const tot=L[L.length-1],n=fcs.length,TT=null;
+ const tx={l:tr.left-hr.left-14,r:tr.right-hr.left+14,t:(tr.top-hr.top)-(mob?0:20)};
+ POS=fcs.map((c,i)=>{const d=Math.min(tot*i/(n-1),tot-.01);let j=L.findIndex(v=>v>=d);if(j<0)j=L.length-1;if(j<1)j=1;const f=(d-L[j-1])/((L[j]-L[j-1])||1);
+  const x=sp[j-1][0]+(sp[j][0]-sp[j-1][0])*f,y=sp[j-1][1]+(sp[j][1]-sp[j-1][1])*f;
+  const ang=Math.atan2(sp[j][1]-sp[j-1][1],sp[j][0]-sp[j-1][0])*180/Math.PI;let r=-4+ang*.95;
+  let cy=y;const half=(Math.abs(Math.cos(r*Math.PI/180))*ch+Math.abs(Math.sin(r*Math.PI/180))*cw)/2,halfw=(Math.abs(Math.cos(r*Math.PI/180))*cw+Math.abs(Math.sin(r*Math.PI/180))*ch)/2;
+  if(!mob&&x-halfw<tx.r&&x+halfw>tx.l&&cy+half>tx.t)cy=tx.t-half;
+  return {x:x-cw/2,y:cy-ch/2,r}});
+ fcs.forEach((c,i)=>{c.style.width=cw+"px";c.style.height=ch+"px";c.style.zIndex=60-i;
+  if(!laid){c.style.transition="none";c.style.transform=`translate(${fx+40*fs}px,${fy+40*fs}px) rotate(0deg) scale(.5)`}
+  else c.style.transform=`translate(${POS[i].x}px,${POS[i].y}px) rotate(${POS[i].r}deg)`});
+ if(!laid){laid=true;requestAnimationFrame(()=>requestAnimationFrame(()=>fcs.forEach((c,i)=>{c.style.transition="";c.style.transitionDelay=(150+i*80)+"ms";c.style.opacity=1;c.style.transform=`translate(${POS[i].x}px,${POS[i].y}px) rotate(${POS[i].r}deg)`})))}}
+fcs.forEach((c,i)=>{if(c.classList.contains("ghost"))return;c.addEventListener("mouseenter",()=>{c.style.transitionDelay="0ms";c.style.transform=`translate(${POS[i].x}px,${POS[i].y-16}px) rotate(${POS[i].r*.4}deg) scale(1.08)`;c.style.zIndex=99});
+ c.addEventListener("mouseleave",()=>{c.style.transform=`translate(${POS[i].x}px,${POS[i].y}px) rotate(${POS[i].r}deg)`;c.style.zIndex=60-i})});
+layoutTrail();addEventListener("resize",()=>{laid=true;layoutTrail()});
+document.fonts&&document.fonts.ready.then(()=>layoutTrail());
+// folders
+$("#folders").innerHTML=P.map(p=>`<div><button class="pf" data-p="${p.id}" aria-label="${esc(p.title)} 열기"><div class="bk"></div>${p.papers.map(s=>`<div class="pp"><img loading="lazy" src="${s}" alt=""></div>`).join("")}<div class="fr"><i>${p.no}</i><b>${esc(p.short)}</b><em>${esc(p.hook)}</em></div></button><div class="pcap"><span>${esc(p.org)}</span><span>열기 →</span></div></div>`).join("");
+document.querySelectorAll(".pf").forEach(b=>b.onclick=()=>location.hash="p-"+b.dataset.p);
+// brand rows
+$("#blist").innerHTML=P.map(p=>`<div class="br"><div class="bn"><i>${p.no}</i><h3>${esc(p.short)}</h3><p>${esc(p.org)}<br>${esc(p.role)}</p></div><div class="bx"><div class="hero1"><b>${esc(p.hero[0])}</b><span>${esc(p.hero[1])}</span></div><div class="bm">${p.results.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("")}</div></div><div class="bi">${p.papers.slice(-2).reverse().map(x=>`<img loading="lazy" src="${x}" alt="">`).join("")}<a class="btn go" href="#p-${p.id}">자세히 보기 →</a></div></div>`).join("");
+let jump=null;document.querySelectorAll("[data-jump]").forEach(a=>a.addEventListener("click",()=>{jump=+a.dataset.jump}));
+// videos
+$("#vgrid").innerHTML=SEL.map(k=>{const v=vid(k);return `<button class="vt" data-k="${k}"><div class="vb"><span class="c">${v.views?"▶ "+esc(v.views)+" 조회":esc(v.cat)}</span><img loading="lazy" src="vid/${k}.jpg" alt=""><video muted loop playsinline preload="none" src="vid/${k}.mp4"></video></div><h3>${esc(v.name)}</h3><p>${esc(v.desc)}</p></button>`}).join("");
+document.querySelectorAll(".vt").forEach(b=>{const vd=b.querySelector("video");
+ b.addEventListener("mouseenter",()=>{vd.play().then(()=>b.classList.add("playing")).catch(()=>{})});
+ b.addEventListener("mouseleave",()=>{vd.pause();b.classList.remove("playing")});
+ b.onclick=()=>openV(b.dataset.k)});
+function openV(k){const v=vid(k);$("#lbv").src=`vid/${k}.mp4`;$("#lbv").poster=`vid/${k}.jpg`;$("#lbc").textContent=v.cat;$("#lbn").textContent=v.name;$("#lbd").textContent=v.desc;
+ $("#lb").classList.add("open");document.body.style.overflow="hidden";$("#lbv").play().catch(()=>{})}
+function closeV(){$("#lbv").pause();$("#lbv").removeAttribute("src");$("#lbv").load();$("#lb").classList.remove("open");if(!document.querySelector(".ov.open"))document.body.style.overflow=""}
+$("#lbx").onclick=closeV;$("#lb").onclick=e=>{if(e.target.id==="lb")closeV()};
+// case page
+function vfig(k){const v=vid(k);return `<figure class="pv"><div class="pvb"><video controls playsinline preload="none" poster="vid/${k}.jpg" src="vid/${k}.mp4"></video>${v.views?`<span class="vw">▶ ${esc(v.views)} 조회</span>`:""}</div><figcaption><b>${esc(v.name)}</b>${v.desc?`<br>${esc(v.desc)}`:""}</figcaption></figure>`}
+function ifig(m){return `<figure class="pi${m.wide?" wide":""}${m.half?" half":""}${m.fit?" fit":""}"><a href="${m.src}" target="_blank" rel="noopener"><img loading="lazy" src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(m.cap||"")}"></a>${m.cap?`<figcaption>${esc(m.cap)}</figcaption>`:""}</figure>`}
+function bafig(m){const row=(L)=>L.map(x=>`<a href="${x.src}" target="_blank" rel="noopener"><img loading="lazy" src="${x.src}" width="${x.w}" height="${x.h}" alt=""></a>`).join("");
+ return `<div class="ba"><div class="bac"><span class="bat">BEFORE</span><div class="bai">${row(m.before)}</div><p>${esc(m.bcap)}</p></div><div class="baa">→</div><div class="bac aft"><span class="bat">AFTER</span><div class="bai">${row(m.after)}</div><p>${esc(m.acap)}</p></div></div>`}
+function bubfig(m){return `<figure class="bub"><div class="bubw"><div class="bimg"><img loading="lazy" src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(m.cap)}">${m.marks.map(k=>{const [x1,y1,x2,y2]=k.box;return `<span class="hlb" style="left:${x1}%;top:${y1}%;width:${x2-x1}%;height:${y2-y1}%"></span><span class="ln" style="left:${x2}%;top:${(y1+y2)/2}%"></span>`}).join("")}</div><div class="bnotes">${m.marks.map(k=>{const [x1,y1,x2,y2]=k.box;return `<span class="say${k.comment?" cm":""}" style="top:${y1}%">${esc(k.say)}</span>`}).join("")}</div></div><figcaption>${esc(m.cap)}</figcaption></figure>`}
+function media(L){let v=L.filter(m=>m.t==="vid"),o=L.filter(m=>m.t!=="vid"),h="";
+ const imgs=o.filter(m=>m.t==="img"),rest=o.filter(m=>m.t!=="img"),vh=v.length?`<div class="pvg">${v.map(m=>vfig(m.k)).join("")}</div>`:"",ih=imgs.length?`<div class="pig">${imgs.map(ifig).join("")}</div>`:"";
+ if(L.length&&L[0].t==="img"&&v.length)h+=ih+vh+rest.map(m=>m.t==="ba"?bafig(m):bubfig(m)).join("");
+ else h+=vh+rest.map(m=>m.t==="ba"?bafig(m):bubfig(m)).join("")+ih;
+ return h}
+function links(L){return L&&L.length?`<div class="plk">${L.map(x=>`<a class="btn${x[0].startsWith("▶")?" dark":""}" href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join("")}</div>`:""}
+function caseHTML(p){const i=P.indexOf(p),a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length];
+ let h=`<div class="otop"><div class="l"><button class="btn" data-close>← 전체</button><span class="pill">${p.no} / 0${P.length}</span></div><button class="btn" data-close>닫기 ✕</button></div>
+ <div class="chead"><div class="k">${esc(p.org)} · ${esc(p.role)}</div><h2>${esc(p.title)}</h2></div>
+ <div class="csum"><div class="hero1 big"><b>${esc(p.hero[0])}</b><span>${esc(p.hero[1])}</span></div><div class="rgrid" style="--n:${p.results.length>3?2:p.results.length}">${p.results.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("")}</div></div>
+ <p class="sit"><em>배경</em>${esc(p.situation)}</p>`;
+ h+=`<div class="sidx">${p.points.map((s,j)=>`<button data-sub="${j}"><i>${String(j+1).padStart(2,"0")}</i><b>${esc(s.t)}</b></button>`).join("")}</div>`;
+ h+=p.points.map((s,j)=>`<section class="pt${s.media&&s.media.length?"":" nomedia"}" id="sub-${j}"><div class="ptl"><i>${String(j+1).padStart(2,"0")} · ${esc(s.t)}</i>${s.key?`<div class="pk"><b>${esc(s.key[0])}</b><span>${esc(s.key[1])}</span></div>`:`<h3>${esc(s.t)}</h3>`}${s.sub?`<small>${esc(s.sub)}</small>`:""}<p>${esc(s.did)}</p>${s.nums?`<div class="ptn">${s.nums.map(n=>`<div><b>${esc(n[0])}</b><span>${esc(n[1])}</span></div>`).join("")}</div>`:""}${links(s.links)}</div><div class="ptm">${media(s.media)}</div></section>`).join("");
+ h+=links(p.links);
+ h+=`<div class="pnav"><button data-go="${a.id}"><small>← 이전</small><b>${esc(a.title)}</b></button><button data-go="${b.id}"><small>다음 →</small><b>${esc(b.title)}</b></button></div>`;
+ return h}
+function openCase(id){const p=P.find(x=>x.id===id);if(!p)return closeAll();
+ $("#modal").classList.remove("open");$("#cbody").innerHTML=caseHTML(p);$("#case").classList.add("open");$("#case").scrollTop=0;document.body.style.overflow="hidden";
+ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{history.pushState("",document.title,location.pathname+"#projects");closeAll();document.getElementById("projects").scrollIntoView()});
+ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>location.hash="p-"+b.dataset.go);
+ document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{const t=document.getElementById("sub-"+b.dataset.sub);$("#case").scrollTo({top:t.offsetTop-70,behavior:"smooth"})});
+ if(jump!==null){const t=document.getElementById("sub-"+jump);jump=null;if(t)setTimeout(()=>$("#case").scrollTo({top:t.offsetTop-70}),30)}}
+let back=null;
+function openW(k){const w=W.find(x=>x.k===k);if(!w)return closeAll();
+ $("#case").classList.remove("open");$("#mcat").textContent=w.cat;$("#mname").textContent=w.name;$("#mdesc").textContent=w.desc;
+ $("#mmeta").innerHTML=`<span class="tag">${esc(w.tool)}</span>`+(w.play?` <a class="tag play" href="${w.play}" target="_blank" rel="noopener">▶ 직접 열어보기</a>`:"");
+ $("#shots").innerHTML=w.imgs.map((n,j)=>`<img loading="lazy" src="img/${n}.jpg" width="${w.sizes[j][0]}" height="${w.sizes[j][1]}" alt="${esc(w.name)} ${j+1}">`).join("")||`<div class="blank">캡처 없이 링크로 보는 작업물이다.</div>`;
+ $("#modal").classList.add("open");$("#modal").scrollTop=0;document.body.style.overflow="hidden"}
+$("#mclose").onclick=()=>{if(back){location.hash="p-"+back}else{history.pushState("",document.title,location.pathname+"#projects");closeAll()}};
+function closeAll(){document.querySelectorAll(".ov").forEach(o=>o.classList.remove("open"));document.querySelectorAll(".ov video").forEach(v=>v.pause());document.body.style.overflow=""}
+let last=null;
+function route(){const h=location.hash;
+ if(h.startsWith("#p-")){last=h.slice(3);back=null;openCase(last)}
+ else if(h.startsWith("#w-")){back=last&&$("#case").classList.contains("open")?last:null;openW(h.slice(3))}
+ else{closeAll();last=null}}
+window.addEventListener("hashchange",route);route();
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#lb").classList.contains("open"))return closeV();
+ if($("#modal").classList.contains("open"))return $("#mclose").click();
+ if($("#case").classList.contains("open"))document.querySelector("[data-close]").click()});
+</script>
+</body>
+</html>

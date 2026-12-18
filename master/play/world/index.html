@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>순디의 여행 — 믹순 월드 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--g:#2f6b4f;--g2:#4caf6e;--ink:#1f2a24;--mute:#5d6b63;--glass:rgba(255,255,255,.74)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#d6ebf5;font-family:'Gowun Dodum',system-ui,sans-serif;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+.glass{background:var(--glass);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(20,50,40,.14)}
+button{font:inherit;color:inherit;cursor:pointer}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .8s}
+#ui.on{opacity:1}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-direction:column;gap:8px}
+#bar{display:flex;gap:6px;overflow-x:auto;padding:6px;border-radius:18px;pointer-events:auto;scrollbar-width:none;touch-action:pan-x}
+#bar::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:0;border-radius:12px;padding:8px 11px;font-size:13px;background:rgba(255,255,255,.55);white-space:nowrap;transition:background .25s,color .25s}
+.chip.on{background:var(--g);color:#fff}
+.chip.done{box-shadow:inset 0 0 0 2px var(--g2)}
+.chip.lock{opacity:.45}
+#row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#quest{padding:9px 13px;border-radius:14px;font-size:13.5px;line-height:1.35;max-width:66%;pointer-events:auto;display:flex;gap:10px;align-items:center}
+#quest small{display:block;color:var(--mute);font-size:11px;margin-bottom:2px}
+#gd{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;line-height:1}
+#gd b{display:block;font-size:15px;will-change:transform}
+#counts{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
+.pill{border:0;padding:8px 11px;border-radius:14px;font-size:13px}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .8s}
+#tags.on{opacity:1}
+.tag{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;padding:5px 10px 6px;border-radius:12px;font-size:11.5px;line-height:1.25;will-change:transform;transition:opacity .3s}
+.tag b{display:block;font-family:'Jua';font-weight:400;font-size:14px;color:var(--g)}
+.tag i{position:absolute;top:-12px;right:-10px;width:22px;height:22px;border-radius:50%;background:#ffb547;color:#fff;font-style:normal;font-weight:700;font-size:13px;line-height:22px;box-shadow:0 4px 10px rgba(0,0,0,.15);animation:bob 1.2s ease-in-out infinite}
+.tag.met i{background:var(--g2);animation:none}
+@keyframes bob{50%{transform:translateY(-4px)}}
+#joy{position:absolute;left:22px;bottom:26px;width:124px;height:124px;border-radius:50%;pointer-events:auto;touch-action:none;display:none}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.coarse #joy{display:block}
+#keys{position:absolute;left:16px;bottom:16px;padding:8px 12px;border-radius:12px;font-size:12px;color:var(--mute)}
+.coarse #keys{display:none}
+#emo{position:absolute;right:20px;bottom:104px;display:flex;gap:8px;pointer-events:auto}
+#emo button{width:46px;height:46px;border-radius:50%;border:0;font-size:20px}
+#act{position:absolute;right:20px;bottom:32px;min-width:96px;padding:16px 22px;border:0;border-radius:999px;background:var(--g);color:#fff;font-family:'Jua';font-size:18px;box-shadow:0 10px 24px rgba(47,107,79,.4);pointer-events:none;transform:scale(.6);opacity:0;transition:.25s}
+#act.on{transform:none;opacity:1;pointer-events:auto}
+#dlg{position:fixed;left:12px;right:12px;bottom:16px;max-width:560px;margin:0 auto;border-radius:22px;padding:16px 20px 30px;z-index:6;transform:translateY(140%);transition:transform .4s cubic-bezier(.2,.9,.3,1.1);pointer-events:auto}
+#dlg.on{transform:none}
+#dlgName{display:inline-block;font-family:'Jua';font-size:16px;color:#fff;background:var(--g);padding:4px 12px;border-radius:10px;margin-bottom:8px}
+#dlgText{font-size:17px;line-height:1.55;min-height:1.6em}
+#dlgNext{position:absolute;right:16px;bottom:8px;border:0;background:none;font-size:13px;color:var(--g)}
+.modal{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(20,40,35,.28);opacity:0;pointer-events:none;transition:opacity .3s}
+.modal.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:640px;max-height:84vh;overflow:auto;border-radius:24px;padding:20px;position:relative;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.sheet h2{font-family:'Jua';font-weight:400;font-size:22px;margin:0 30px 4px 0;color:var(--g)}
+.sheet p{line-height:1.6;margin:6px 0}
+.sheet ul{line-height:1.7;padding-left:18px;margin:8px 0}
+.x{position:absolute;right:14px;top:12px;border:0;background:rgba(0,0,0,.06);width:34px;height:34px;border-radius:50%;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
+.card{background:rgba(255,255,255,.78);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px;border:0;text-align:left}
+.btl{width:38px;height:62px;border-radius:10px 10px 8px 8px;position:relative;margin:12px 0 4px;box-shadow:inset -6px 0 0 rgba(0,0,0,.06)}
+.btl::before{content:'';position:absolute;left:9px;right:9px;top:-12px;height:14px;border-radius:4px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.btl.big{width:74px;height:120px;border-radius:18px 18px 14px 14px;margin:26px auto 10px}
+.btl.big::before{left:18px;right:18px;top:-22px;height:26px;border-radius:6px}
+.card h3{margin:0;font-family:'Jua';font-weight:400;font-size:16px}
+.card em,.sheet em{font-style:normal;font-size:11.5px;color:var(--mute)}
+.card ul{margin:0;padding-left:16px;font-size:13px;line-height:1.5;color:#33433a}
+.pd{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pdArt{position:relative;flex:0 0 150px;border-radius:20px;padding:14px 6px 8px;margin:0 auto}.pdInfo{flex:1 1 200px}.ptag{font-size:15px;line-height:1.5;margin:8px 0 0}
+.pstep{position:absolute;left:8px;top:8px;background:var(--g);color:#fff;font-size:11.5px;border-radius:9px;padding:3px 8px;font-family:'Jua'}
+.psec{margin-top:12px;padding-top:10px;border-top:1px solid rgba(0,0,0,.07)}.psec>b{font-family:'Jua';font-weight:400;color:var(--g);font-size:14.5px}.psec p{margin:4px 0 0;font-size:14px;line-height:1.55}.psec ul{margin:4px 0 0;font-size:14px}
+.pmore{display:flex;gap:8px;overflow-x:auto;margin-top:8px;touch-action:pan-x}.pmore button{flex:0 0 84px;border:0;border-radius:14px;background:rgba(255,255,255,.75);padding:8px 4px;font-size:11.5px;line-height:1.25}.pmore span{display:block;margin-top:4px}
+.cardArt{border-radius:14px;padding:10px 0 6px}
+.note{font-size:11.5px;color:var(--mute)}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed #b9c7bf;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:12.5px;color:var(--mute);padding:8px}
+.st.ok{border:3px solid var(--g);color:var(--g);background:rgba(76,175,110,.1);transform:rotate(-8deg)}
+.st span{font-size:28px}
+#mapWrap{position:relative;margin-top:10px;border-radius:16px;overflow:hidden}
+#mapC{width:100%;display:block}
+.mk{position:absolute;transform:translate(-50%,-50%);border:0;background:#fff;border-radius:12px;padding:5px 9px;font-size:12px;box-shadow:0 4px 10px rgba(0,0,0,.15);white-space:nowrap}
+.mk.v{background:#fff6d0;padding:3px 6px}
+#me{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:#ff6b8a;border:3px solid #fff;box-shadow:0 0 0 4px rgba(255,107,138,.3)}
+#toast{position:fixed;left:50%;top:124px;transform:translate(-50%,-20px);padding:10px 16px;border-radius:14px;font-size:14px;z-index:7;opacity:0;transition:.35s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#fly{position:fixed;left:50%;bottom:40px;transform:translate(-50%,20px);padding:12px 18px;border-radius:16px;font-family:'Jua';font-size:16px;color:var(--g);z-index:7;opacity:0;transition:.4s;pointer-events:none;text-align:center;max-width:90vw}
+#fly.on{opacity:1;transform:translate(-50%,0)}
+#stampPop{position:fixed;left:50%;top:38%;z-index:9;width:170px;height:170px;margin:-85px;border-radius:50%;border:5px solid var(--g);background:rgba(255,255,255,.92);color:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Jua';font-size:17px;text-align:center;pointer-events:none;opacity:0;transform:scale(2.2) rotate(-25deg)}
+#stampPop span{font-size:54px;line-height:1.1}
+#stampPop.on{animation:stp 1.7s ease both}
+@keyframes stp{0%{opacity:0;transform:scale(2.2) rotate(-25deg)}18%{opacity:1;transform:scale(1) rotate(-10deg)}75%{opacity:1;transform:scale(1) rotate(-10deg)}100%{opacity:0;transform:scale(.9) rotate(-10deg)}}
+#fade{position:fixed;inset:0;z-index:9;background:#f6efe3;display:flex;align-items:center;justify-content:center;font-family:'Jua';font-size:26px;color:var(--g);opacity:0;pointer-events:none;transition:opacity .45s ease}
+#fade.on{opacity:1;pointer-events:auto}
+#intro{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;padding:18px;background:linear-gradient(180deg,rgba(255,255,255,0) 35%,rgba(240,250,255,.55));transition:opacity .8s}
+#intro.off{opacity:0;pointer-events:none}
+#introCard{width:100%;max-width:460px;border-radius:26px;padding:22px 22px 18px;text-align:center}
+.brand{font-family:'Jua';letter-spacing:.12em;font-size:13px;color:var(--mute)}
+#introCard h1{font-family:'Jua';font-weight:400;font-size:40px;margin:4px 0 6px;color:var(--g)}
+#introCard p{margin:0 0 14px;line-height:1.55;font-size:14.5px;color:#3c4a42}
+#nick{width:100%;border:1px solid #d5e2da;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;background:rgba(255,255,255,.85);outline:none;text-align:center}
+.opt{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}
+.opt button{border:0;border-radius:12px;padding:8px 12px;font-size:13.5px;background:rgba(255,255,255,.7);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.opt button.on{background:var(--g);color:#fff}
+.optl{font-size:12px;color:var(--mute)}
+#go{margin-top:14px;width:100%;border:0;border-radius:16px;padding:15px;background:var(--g);color:#fff;font-family:'Jua';font-size:19px;box-shadow:0 10px 24px rgba(47,107,79,.35)}
+#loading{position:fixed;inset:0;z-index:11;background:#eaf5fb;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;font-family:'Jua';color:var(--g);font-size:20px;transition:opacity .8s}
+#loading.off{opacity:0;pointer-events:none}
+#loading small{font-family:'Gowun Dodum';font-size:13px;color:var(--mute)}
+.coupon{display:inline-block;margin:10px 0;padding:10px 18px;border:2px dashed var(--g);border-radius:12px;font-family:'Jua';font-size:20px;color:var(--g);letter-spacing:.08em}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:14px;padding:12px 16px;background:var(--g);color:#fff;font-family:'Jua';font-size:16px;text-decoration:none;touch-action:none}
+.btn.ghost{background:rgba(47,107,79,.1);color:var(--g)}
+.art{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.art img{width:100%;border-radius:10px}
+.center{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.cell{aspect-ratio:1;border:0;border-radius:16px;background:#6e5240;font-size:26px;transition:transform .12s,background .12s}
+.cell svg{pointer-events:none}.cell.leaf{background:#5e4330}.cell.weed{background:#e9d48a;box-shadow:0 0 0 3px #c9a53a;transform:scale(1.06)}.cell.oops{background:#e2504a}
+.cell.ripe{background:#ffe9a0;transform:scale(1.08);box-shadow:0 0 0 3px #ffc93a}
+.gauge{position:relative;height:26px;border-radius:13px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:14px}
+#tBar{height:100%;width:50%;background:#58c7e8;transition:width .1s linear,background .2s}
+#tMark{position:absolute;left:75%;top:0;bottom:0;width:3px;background:#e2504a}
+.prog{height:12px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:8px}
+#tProg{height:100%;width:0;background:var(--g2)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="loading">순디가 짐 싸는 중… 🧳<small>3D 월드를 준비하고 있어요</small></div>
+<canvas id="c"></canvas>
+<div id="tags"></div>
+<div id="ui">
+  <div id="top">
+    <div id="bar" class="glass"></div>
+    <div id="row">
+      <div id="quest" class="glass"><div id="gd"><b>▲</b><span id="gm"></span></div><div><small>지금 할 일</small><span id="qt"></span></div></div>
+      <div id="counts">
+        <button class="pill glass" id="bStamp">🎫 <span id="nS">0</span>/7</button>
+        <button class="pill glass" id="bLeaf">✨ <span id="nL">0</span>/<span id="nLT">0</span></button>
+        <button class="pill glass" id="bMap">🗺️ 지도</button>
+      </div>
+    </div>
+  </div>
+  <div id="joy" class="glass"><div id="knob"></div></div>
+  <div id="keys" class="glass">WASD 이동 · 드래그 시점 · 휠 줌 · 땅 클릭 이동 · E 상호작용 · Space 점프 · F 인사</div>
+  <div id="emo"><button class="glass" id="bWave">👋</button><button class="glass" id="bJump">⤴</button></div>
+  <button id="act"></button>
+</div>
+<div id="dlg" class="glass"><div id="dlgName"></div><div id="dlgText"></div><button id="dlgNext">다음 ▶</button></div>
+<div id="modal" class="modal"><div class="sheet glass"><button class="x" id="mClose">✕</button><div id="mBody"></div></div></div>
+<div id="toast" class="glass"></div>
+<div id="fly" class="glass"></div>
+<div id="fade"></div>
+<div id="stampPop"></div>
+<div id="intro">
+  <div id="introCard" class="glass">
+    <div class="brand">mixsoon WORLD · PROTOTYPE</div>
+    <h1>순디의 여행</h1>
+    <p>녹아가는 북극을 떠난 아기 북극곰 순디.<br>제주 우도 병풀밭까지, '순수함'이 어디서 오는지 찾아 떠나요.</p>
+    <input id="nick" maxlength="10" placeholder="여행자 이름 (선택)">
+    <div class="opt" id="acc">
+      <button data-a="none" class="on">기본</button><button data-a="scarf">병풀 목도리</button><button data-a="bag">여행 가방</button>
+    </div>
+    <div class="optl" id="optl">순디 여행 소품</div>
+    <div class="opt" id="lang"><button data-l="ko">한국어</button><button data-l="en">English</button><button data-l="ja">日本語</button><button data-l="zh">中文</button></div>
+    <button id="go">🎫 순수 여권 받고 출발</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ============ i18n: Korean strings are the keys; [en, ja, zh] ============ */
+const TR = {
+'순수 여권 발급소':['Pure Passport Office','ピュア旅券発給所','纯净护照签发处'],'⓪ 출국 게이트':['⓪ Departure Gate','⓪ 出国ゲート','⓪ 出发口'],
+'오로라 열차':['Aurora Train','オーロラ列車','极光列车'],'🚂 우도행 · 탑승하기':['🚂 To Udo · Board here','🚂 牛島行き · のりば','🚂 开往牛岛 · 上车'],
+'🚂 우도행 열차':['🚂 Train to Udo','🚂 牛島行き列車','🚂 开往牛岛'],'🚂 북극행 열차':['🚂 Train to the Arctic','🚂 北極行き列車','🚂 开往北极'],
+'우도 항구':['Udo Harbor','牛島の港','牛岛港'],'② 혼저 옵서예':['② Honjeo opseoye · Welcome','② ホンジョ オプソイェ','② Honjeo opseoye · 欢迎'],
+'믹순 병풀밭':['mixsoon Centella Farm','ミクスン ツボクサ畑','mixsoon 积雪草田'],'🌿 병풀 수확 체험':['🌿 Harvest centella','🌿 ツボクサ収穫体験','🌿 采收积雪草'],
+'우도봉':['Udo Peak','牛島峰','牛岛峰'],'⛰️ 지그재그 길 끝 전망대':['⛰️ Lookout atop the zigzag trail','⛰️ ジグザグ道の先に展望台','⛰️ 之字路尽头的观景台'],
+'저온 추출 연구소':['Low-Temp Extraction Lab','低温抽出研究所','低温萃取研究所'],'④ 50℃ 이하 · 72시간':['④ Under 50℃ · 72 hours','④ 50℃以下 · 72時間','④ 50℃以下 · 72小时'],
+'🌡️ 저온 추출 도전':['🌡️ Extraction challenge','🌡️ 低温抽出チャレンジ','🌡️ 低温萃取挑战'],'🔭 경치 보기':['🔭 Enjoy the view','🔭 景色を見る','🔭 看风景'],
+'🚪 믹순 팝업 들어가기':['🚪 Enter the pop-up','🚪 ポップアップに入る','🚪 进入快闪店'],'믹순 팝업 스토어':['mixsoon Pop-up Store','ミクスン ポップアップ','mixsoon 快闪店'],
+'⑤ 문으로 들어가 보세요':['⑤ Step in through the door','⑤ ドアからどうぞ','⑤ 请从门口进入'],'🚪 밖으로 나가기':['🚪 Go outside','🚪 外に出る','🚪 出去'],
+'🧴 테이블 보기':['🧴 Browse this table','🧴 テーブルを見る','🧴 看看这张桌子'],'💧 기부 나무에 물 주기':['💧 Water the giving tree','💧 寄付の木に水やり','💧 给捐赠树浇水'],
+'🖼️ Love yourself 갤러리':['🖼️ Love yourself gallery','🖼️ Love yourself ギャラリー','🖼️ Love yourself 画廊'],'착한 믹순 광장':['Good mixsoon Square','やさしいミクスン広場','善良 mixsoon 广场'],
+'💬 대화하기':['💬 Talk','💬 話す','💬 对话'],'더 알아보기':['Learn more','もっと知る','了解更多'],
+'순디와 북극곰 살리기':['Soondy & Saving Polar Bears','スンディと北極グマを守ろう','Soondy 与拯救北极熊'],'우도 병풀밭 이야기':['The Udo Farm Story','牛島ツボクサ畑のはなし','牛岛积雪草田的故事'],
+'저온 추출 이야기':['The Low-Temp Story','低温抽出のはなし','低温萃取的故事'],'보르네오 나무 심기':['Planting Trees in Borneo','ボルネオに木を植える','在婆罗洲种树'],
+'북극 얼음섬':['Arctic Ice Isle','北極の氷の島','北极冰岛'],'병풀밭':['Centella Farm','ツボクサ畑','积雪草田'],'믹순 팝업':['mixsoon Pop-up','ミクスン ポップアップ','mixsoon 快闪店'],
+'⛰️ 우도봉 정상 — 병풀밭과 유채꽃밭, 바다가 한눈에':['⛰️ Udo Peak — farm, canola fields and the sea in one view','⛰️ 牛島峰の頂上 — 畑も菜の花も海もひと目で','⛰️ 牛岛峰顶 — 田野、油菜花与大海尽收眼底'],
+'🌊 해안 전망 데크 — 에메랄드빛 우도 바다':["🌊 Seaside deck — Udo's emerald sea",'🌊 海辺のデッキ — エメラルド色の牛島の海','🌊 海岸观景台 — 翡翠色的牛岛海'],
+'🌬️ 바람의 오름 — 섬 한가운데서 한 바퀴':["🌬️ Windy Oreum — a full turn from the island's heart",'🌬️ 風のオルム — 島の真ん中でひとまわり','🌬️ 风之小火山 — 在岛中央环顾一圈'],
+'🌼 유채꽃밭 — 노란 물결 속 순디':['🌼 Canola field — Soondy in a sea of yellow','🌼 菜の花畑 — 黄色い波の中のスンディ','🌼 油菜花田 — 金色花海中的 Soondy'],
+'화면을 누르면 돌아가요':['Tap to return','タップで戻る','点击屏幕返回'],
+'순디 병풀 에센스':['Soondy Centella Essence','スンディ ツボクサエッセンス','Soondy 积雪草精华'],'콩 에센스':['Bean Essence','ビーンエッセンス','豆精华'],
+'갈락토미세스 에센스':['Galactomyces Essence','ガラクトミセス エッセンス','半乳糖酵母精华'],'비피다 에센스':['Bifida Essence','ビフィズス エッセンス','二裂酵母精华'],
+'믹순 립밤':['mixsoon Lip Balm','ミクスン リップバーム','mixsoon 润唇膏'],'병풀 마스크팩':['Centella Sheet Mask','ツボクサ シートマスク','积雪草面膜'],
+'제주 우도 믹순 밭에서 키운 병풀':["Centella grown on mixsoon's own Udo farm, Jeju",'済州・牛島の自社畑で育てたツボクサ','济州牛岛自家农田种植的积雪草'],
+'50℃ 이하 · 72시간 저온 추출':['Extracted under 50℃ for 72 hours','50℃以下・72時間の低温抽出','50℃以下 · 72小时低温萃取'],
+'비건 · 무알코올 · 무향료':['Vegan · alcohol-free · fragrance-free','ヴィーガン・アルコールフリー・無香料','纯素 · 无酒精 · 无香料'],
+'순디 에디션 수익금 일부 기부 ❄️':['Part of Soondy edition proceeds is donated ❄️','スンディエディションの収益の一部を寄付 ❄️','Soondy 版部分收益用于捐赠 ❄️'],
+'발효 콩 추출물':['Fermented soybean extract','発酵大豆エキス','发酵大豆提取物'],'석류 유래 AHA · 보리 베타글루칸':['Pomegranate-derived AHA · barley beta-glucan','ザクロ由来AHA・大麦βグルカン','石榴来源AHA · 大麦β-葡聚糖'],
+'거친 결 정돈 · 수분':['Smooths texture · hydrates','キメを整える・うるおい','平滑肤质 · 补水'],'비건 · pH 5~6':['Vegan · pH 5–6','ヴィーガン・pH 5〜6','纯素 · pH 5~6'],
+'발효 원료 중심 원액 에센스':['Ferment-focused pure essence','発酵原料中心の原液エッセンス','以发酵原料为核心的原液精华'],'믹순 발효 라인':['mixsoon ferment line','ミクスン発酵ライン','mixsoon 发酵系列'],
+'비피다 발효 추출물 중심':['Centered on bifida ferment extract','ビフィズス発酵エキス中心','以二裂酵母发酵提取物为核心'],'보르네오산 일리페 버터':['Illipe butter from Borneo','ボルネオ産イリッペバター','婆罗洲产 Illipe 脂'],
+'1개 구매 = 나무 1그루 🌳':['1 purchase = 1 tree 🌳','1個購入 = 木1本 🌳','每售1支 = 种1棵树 🌳'],'다약족 생계·복지 지원':['Supports Dayak livelihoods & welfare','ダヤク族の暮らしと福祉を支援','支持达雅族的生计与福利'],
+'병풀 라인 시트 마스크':['Sheet mask from the centella line','ツボクサラインのシートマスク','积雪草系列面膜'],'상세 정보는 공식몰 데이터로 연결 예정':['Details will come from official store data','詳細は公式ストアのデータと連携予定','详情将接入官方商城数据'],
+'병풀':['Centella','ツボクサ','积雪草'],'CENTELLA · 우도 병풀밭에서':['CENTELLA · from the Udo farm','CENTELLA · 牛島の畑から','CENTELLA · 来自牛岛农田'],
+'콩':['Bean','ビーン','豆'],'BEAN · 결 정돈':['BEAN · smoother texture','BEAN · キメを整える','BEAN · 平滑肤质'],
+'발효':['Ferment','発酵','发酵'],'FERMENT · 72시간 발효':['FERMENT · 72-hour ferment','FERMENT · 72時間発酵','FERMENT · 72小时发酵'],
+'착한 믹순':['Good mixsoon','やさしいミクスン','善良 mixsoon'],'GOOD · 나무를 심는 립밤':['GOOD · the balm that plants trees','GOOD · 木を植えるリップ','GOOD · 会种树的润唇膏'],
+'제주 우도 병풀':['Jeju Udo Centella','済州・牛島ツボクサ','济州牛岛积雪草'],'50℃ 이하 · 72시간':['Under 50℃ · 72 hours','50℃以下 · 72時間','50℃以下 · 72小时'],'천천히, 저온으로 추출해요':['Slowly, at low temperature','ゆっくり、低温で抽出','慢慢地，低温萃取'],
+'얼음이 할머니':['Grandma Eoreumi','オルミおばあちゃん','冰冰奶奶'],'북극곰 · 순디의 할머니':["Polar bear · Soondy's grandma",'北極グマ・スンディの祖母','北极熊 · Soondy 的奶奶'],
+'순자 삼춘':['Sunja Samchun','スンジャ サムチュン','顺子 Samchun'],'물개 해녀':['Seal haenyeo (Jeju diver)','オットセイの海女','海狗海女'],
+'병풀 삼촌':['Uncle Centella','ツボクサおじさん','积雪草大叔'],'제주 조랑말 농부':['Jeju pony farmer','済州ポニーの農夫','济州矮马农夫'],
+'닥터 쿨':['Dr. Cool','ドクター・クール','酷博士'],'북극여우 연구원':['Arctic fox researcher','北極ギツネの研究員','北极狐研究员'],
+'큐레이터 믹':['Curator Mik','キュレーター ミク','策展人 Mik'],'토끼 큐레이터':['Rabbit curator','ウサギのキュレーター','兔子策展人'],
+'보르':['Bor','ボル','Bor'],'보르네오에서 온 오랑우탄':['Orangutan from Borneo','ボルネオから来たオランウータン','来自婆罗洲的红毛猩猩'],
+'언제든 또 오렴. 북극은 여기서 기다릴게.':['Come back anytime. The Arctic will be waiting.','いつでもまたおいで。北極はここで待ってるよ。','随时再来。北极在这里等你。'],
+'잘 다녀왔구나, 순디야! {n} 님도.':['Welcome home, Soondy! You too, {n}.','おかえり、スンディ！{n}さんも。','欢迎回来，Soondy！还有{n}。'],
+'좋은 땅, 정직한 시간, 돌보는 마음.\n그게 순수함이란다. ❄️':['Good soil, honest time, a caring heart.\nThat is what pure means. ❄️','いい土、正直な時間、思いやる心。\nそれが「純粋」なんだよ。❄️','好土地、诚实的时间、关爱的心。\n这就是纯净。❄️'],
+'오로라 열차는 저쪽 정거장이란다.':['The Aurora Train is at that station.','オーロラ列車はあっちの駅だよ。','极光列车就在那边的车站。'],
+'순디야, 얼음이 또 녹았구나…':['Soondy, the ice has melted again…','スンディ、また氷がとけたねえ…','Soondy，冰又融化了…'],
+'순디 제품이 팔리면 일부가 북극곰을 지키는 데 쓰인단다.':['When Soondy products sell, part goes to protecting polar bears.','スンディの製品が売れると、一部が北極グマを守るために使われるんだよ。','Soondy 产品售出后，部分收益会用来保护北极熊。'],
+'오로라 열차 타고 우도에 다녀오렴!':['Take the Aurora Train and visit Udo!','オーロラ列車で牛島へ行っておいで！','坐极光列车去牛岛看看吧！'],
+'병풀밭은 유채꽃길 지낭 가민 나와마씸.':['The centella farm is just past the canola path.','ツボクサ畑は菜の花の道の先さ。','积雪草田就在油菜花路的那一头。'],
+'혼저 옵서예! 우도에 잘 왔수다.':['Honjeo opseoye! That\'s "welcome" in Jeju.','ホンジョ オプソイェ！済州の言葉で「ようこそ」だよ。','Honjeo opseoye！这是济州话的“欢迎”。'],
+'반짝이는 황금 잎도 주우멍 갑서!':['Grab the golden leaves on your way. Gapseo — off you go!','光る金の葉も拾って行きな。ガプソ（行っておいで）！','路上记得捡金叶子。Gapseo（去吧）！'],
+'우도봉 지그재그 길 넘어가면 연구소야!':['Over the zigzag trail on Udo Peak is the lab!','牛島峰のジグザグ道を越えたら研究所だよ！','翻过牛岛峰的之字路就是研究所！'],
+'여기가 믹순이 직접 키우는 우도 병풀밭이야.':['This is the Udo farm where mixsoon grows its own centella.','ここがミクスンが自分で育てる牛島のツボクサ畑だよ。','这里就是 mixsoon 亲手种植的牛岛积雪草田。'],
+'농약을 안 쳐서 흙이 건강해.\n덕분에 이웃 밭 흙까지 지켜져.':["No pesticides, so the soil stays healthy.\nThat protects the neighbors' soil too.",'農薬を使わないから土が元気。\nおかげでとなりの畑の土も守られるんだ。','不打农药，土壤很健康。\n连邻田的土也一起守住了。'],
+'우도봉을 넘어가면 연구소가 나와!':["Cross Udo Peak and you'll find the lab!",'牛島峰を越えると研究所だよ！','翻过牛岛峰就到研究所了！'],
+'뜨겁게 말고, 천천히! 팝업은 해안길 따라 남쪽이야.':['Not hot — slow! The pop-up is south along the coast.','熱くせず、ゆっくり！ポップアップは海沿いを南へ。','不要高温，要慢！快闪店沿海岸往南。'],
+'끓이면 좋은 성분이 망가져.':['Boiling ruins the good stuff.','煮るといい成分がこわれる。','高温煮沸会破坏有效成分。'],
+'그래서 50℃ 이하에서 72시간,\n천천히 추출해.':['So we extract slowly:\nunder 50℃, for 72 hours.','だから50℃以下で72時間、\nゆっくり抽出する。','所以在50℃以下，\n慢慢萃取72小时。'],
+'결과물은 해안길 끝 팝업에서 만나 봐!':['See the result at the pop-up down the coast path!','できあがりは海沿いの先のポップアップで！','成品就在海岸路尽头的快闪店！'],
+'제품을 톡 누르면 자세히 볼 수 있어!':['Tap a product to see the details!','製品をタップすると詳しく見られるよ！','点一下产品就能看详情！'],
+'믹순 팝업에 어서 와!':['Welcome to the mixsoon pop-up!','ミクスンのポップアップへようこそ！','欢迎来到 mixsoon 快闪店！'],
+'테이블마다 제품을 톡 눌러 구경해 봐.':['Tap the products on each table to explore.','テーブルの製品をタップして見てみて。','点一点每张桌上的产品看看吧。'],
+'이제 열차 타고 할머니께 돌아가 봐!':['Now take the train back to Grandma!','さあ列車でおばあちゃんのところへ！','现在坐列车回奶奶那儿吧！'],
+'기부 나무에 물 주는 거 잊지 마!':["Don't forget to water the giving tree!",'寄付の木の水やりを忘れずに！','别忘了给捐赠树浇水！'],
+'여긴 착한 믹순 광장!':['This is Good mixsoon Square!','ここはやさしいミクスン広場！','这里是善良 mixsoon 广场！'],
+'립밤 하나에 보르네오 나무 한 그루를 심어.':['One lip balm plants one tree in Borneo.','リップ1本でボルネオに木を1本植えるよ。','每支润唇膏，就在婆罗洲种一棵树。'],
+'가운데 기부 나무에 물을 줘 봐!':['Try watering the giving tree in the middle!','真ん中の寄付の木に水をあげてみて！','给中间的捐赠树浇浇水吧！'],
+'① 북극':['① Arctic','① 北極','① 北极'],'② 우도 항구':['② Harbor','② 港','② 港口'],'③ 병풀밭':['③ Farm','③ 畑','③ 农田'],'④ 연구소':['④ Lab','④ 研究所','④ 研究所'],'⑤ 팝업':['⑤ Pop-up','⑤ ポップアップ','⑤ 快闪店'],'⑥ 광장':['⑥ Square','⑥ 広場','⑥ 广场'],'⑦ 귀환':['⑦ Home','⑦ 帰還','⑦ 回家'],
+'🧊 얼음이 할머니와 대화':['🧊 Talk to Grandma','🧊 おばあちゃんと話す','🧊 和奶奶说话'],'🚂 오로라 열차 타고 우도로':['🚂 Take the train to Udo','🚂 列車で牛島へ','🚂 坐列车去牛岛'],
+'⚓ 해녀 순자 삼춘 찾기':['⚓ Find Sunja the diver','⚓ 海女スンジャを探す','⚓ 找海女顺子'],'🌼 유채꽃길 지나 병풀밭으로':['🌼 Through the canola to the farm','🌼 菜の花の道を抜けて畑へ','🌼 穿过油菜花去农田'],
+'⛰️ 우도봉 넘어 연구소로':['⛰️ Over Udo Peak to the lab','⛰️ 牛島峰を越えて研究所へ','⛰️ 翻过牛岛峰去研究所'],'🧴 큐레이터 믹과 대화':['🧴 Talk to Curator Mik','🧴 ミクと話す','🧴 和 Mik 说话'],
+'🌊 해안길 따라 믹순 팝업으로':['🌊 Along the coast to the pop-up','🌊 海沿いをポップアップへ','🌊 沿海岸去快闪店'],'🚪 밖으로 나가 광장으로':['🚪 Head out to the square','🚪 外へ出て広場へ','🚪 出门去广场'],
+'🍊 귤밭 지나 착한 광장으로':['🍊 Past the orchard to the square','🍊 みかん畑を抜けて広場へ','🍊 穿过橘园去广场'],'🧊 할머니께 여행 이야기':['🧊 Tell Grandma about the trip','🧊 おばあちゃんに旅の話を','🧊 给奶奶讲旅行故事'],
+'🚂 항구에서 북극행 열차 타기':['🚂 Train home from the harbor','🚂 港から北極行き列車に','🚂 在港口坐车回北极'],'✨ 여행 완료! 자유롭게 둘러보기':['✨ Journey complete! Explore freely','✨ 旅は完了！自由に散策','✨ 旅程完成！自由逛逛'],
+'⑥까지 스탬프를 모으면 열려요':['Unlocks after stamp ⑥','⑥までスタンプを集めると開きます','集齐到⑥的印章后开放'],'🎫 스탬프 획득 · {a}':['🎫 Stamp collected · {a}','🎫 スタンプ獲得 · {a}','🎫 获得印章 · {a}'],
+'출국 게이트':['Departure Gate','出国ゲート','出发口'],'추출 연구소':['Extraction Lab','抽出研究所','萃取研究所'],'착한 광장':['Good Square','やさしい広場','善良广场'],
+'황금 잎을 모두 모았어! ✨':['All golden leaves collected! ✨','金の葉をぜんぶ集めた！✨','金叶子全部集齐！✨'],'황금 잎은 우도 길 위에 있어 ✨':["Golden leaves are along Udo's paths ✨",'金の葉は牛島の道にあるよ ✨','金叶子在牛岛的小路上 ✨'],
+'✨ 가장 가까운 황금 잎: {d}m 앞 빛기둥':['✨ Nearest golden leaf: light beam {d}m ahead','✨ いちばん近い金の葉：{d}m先の光の柱','✨ 最近的金叶子：前方{d}米的光柱'],
+'✨ 황금 병풀잎 +1 ({a}/{b})':['✨ Golden leaf +1 ({a}/{b})','✨ 金の葉 +1 ({a}/{b})','✨ 金叶子 +1 ({a}/{b})'],
+'마음 한 조각이 북극으로 날아갔어 ❄️ ({n})':['A piece of your heart flew to the Arctic ❄️ ({n})','気持ちがひとつ北極へ飛んでいった ❄️ ({n})','一份心意飞向了北极 ❄️ ({n})'],
+'🚂 오로라 열차 타고 북극으로…':['🚂 Aurora Train to the Arctic…','🚂 オーロラ列車で北極へ…','🚂 乘极光列车前往北极…'],'🚂 오로라 열차 타고 우도로…':['🚂 Aurora Train to Udo…','🚂 オーロラ列車で牛島へ…','🚂 乘极光列车前往牛岛…'],
+'🐾 {z}(으)로 이동 중…':['🐾 Heading to {z}…','🐾 {z}へ移動中…','🐾 正在前往{z}…'],'우도':['Udo','牛島','牛岛'],
+'프로토타입 데이터예요. 오픈 시 상세·가격·구매는 공식몰 상품 데이터로 연결돼요.':['Prototype data. At launch, details, prices and checkout will link to the official store.','プロトタイプのデータです。公開時は詳細・価格・購入を公式ストアと連携します。','此为原型数据。上线后详情、价格与购买将接入官方商城。'],
+'← 테이블':['← Table','← テーブル','← 返回桌子'],'공식몰에서 보기':['View in official store','公式ストアで見る','去官方商城查看'],'{t} 테이블':['{t} table','{t}テーブル','{t}桌'],
+'Love yourself 갤러리':['Love yourself Gallery','Love yourself ギャラリー','Love yourself 画廊'],
+'🎫 {n}의 순수 여권':["🎫 {n}'s Pure Passport",'🎫 {n}のピュア旅券','🎫 {n}的纯净护照'],'친구들을 만나면 도장이 찍혀요. 7개를 모아 북극으로 돌아가면 여행 완료!':['Meet friends to earn stamps. Collect 7 and return to the Arctic!','友だちに会うとスタンプがもらえます。7個集めて北極へ帰ろう！','遇见朋友就能盖章。集齐7枚回到北极吧！'],
+'🗺️ 순디 여행 지도':["🗺️ Soondy's Travel Map",'🗺️ スンディの旅マップ','🗺️ Soondy 旅行地图'],'장소를 누르면 날아가요. 🔭는 전망 포인트예요.':['Tap a place to fly there. 🔭 marks a viewpoint.','場所をタップで移動。🔭は展望ポイント。','点击地点即可飞过去。🔭是观景点。'],
+'🌿 병풀 수확':['🌿 Centella Harvest','🌿 ツボクサ収穫','🌿 采收积雪草'],'반짝이는 다 자란 잎만 톡!':['Tap only the glowing, fully grown leaves!','光っている育った葉だけタップ！','只点发光的成熟叶子！'],
+'초':['s','秒','秒'],'장':[' leaves','枚','片'],'{n}장 수확! 🌿':['{n} leaves harvested! 🌿','{n}枚収穫！🌿','收获{n}片！🌿'],
+'농약 없이 자란 잎이라 그대로 연구소로 가요.':['Grown without pesticides — straight to the lab.','農薬なしで育った葉だから、そのまま研究所へ。','无农药种植的叶子，直接送往研究所。'],'좋아!':['Nice!','いいね！','好！'],
+'빨간 선(50℃)을 넘기지 말고 72시간을 채워요. 버튼을 꾹 누르면 식어요.':['Fill 72 hours without crossing the red line (50℃). Hold the button to cool.','赤い線(50℃)を越えずに72時間ためよう。ボタン長押しで冷えます。','别超过红线(50℃)，攒满72小时。按住按钮降温。'],
+'추출':['Extracted','抽出','萃取'],'시간':['h','時間','小时'],'❄️ 꾹 눌러 식히기':['❄️ Hold to cool','❄️ 長押しで冷やす','❄️ 按住降温'],
+'72시간 추출 완료! 🧪':['72-hour extraction done! 🧪','72時間抽出完了！🧪','72小时萃取完成！🧪'],'끓이지 않아서 병풀의 좋은 성분이 그대로 살아 있어요.':["Never boiled, so the centella's goodness stays intact.",'煮ないから、ツボクサのいい成分がそのまま。','没有高温煮沸，积雪草的有效成分完好保留。'],
+'⑦ 순디, 집에 돌아오다':['⑦ Soondy Comes Home','⑦ スンディ、おうちへ','⑦ Soondy 回家了'],'{n} 님과 순디가 도장 7개를 모두 모았어요.':['{n} and Soondy collected all 7 stamps.','{n}さんとスンディがスタンプ7個をコンプリート。','{n}和 Soondy 集齐了全部7枚印章。'],
+'완주 쿠폰 자리 (데모 코드예요)':['Completion coupon slot (demo code)','完走クーポン枠（デモコード）','通关优惠券位（演示码）'],'계속 둘러보기':['Keep exploring','散策を続ける','继续逛'],'믹순 공식몰 가기':['Go to mixsoon store','公式ストアへ','前往官方商城'],
+'닫기 ✕':['Close ✕','閉じる ✕','关闭 ✕'],'다음 ▶':['Next ▶','次へ ▶','下一句 ▶'],
+'순디가 짐 싸는 중… 🧳':['Soondy is packing… 🧳','スンディが荷づくり中… 🧳','Soondy 正在收拾行李… 🧳'],'3D 월드를 준비하고 있어요':['Preparing the 3D world','3Dワールドを準備中','正在准备3D世界'],
+'지금 할 일':['Now','いまやること','当前任务'],'🗺️ 지도':['🗺️ Map','🗺️ 地図','🗺️ 地图'],
+'WASD 이동 · 드래그 시점 · 휠 줌 · 땅 클릭 이동 · E 상호작용 · Space 점프 · F 인사':['WASD move · drag to look · wheel zoom · click ground · E interact · Space jump · F wave','WASD移動 · ドラッグ視点 · ホイールズーム · 地面クリック · E 操作 · Space ジャンプ · F あいさつ','WASD移动 · 拖动视角 · 滚轮缩放 · 点击地面 · E 互动 · 空格跳 · F 打招呼'],
+'순디의 여행':["Soondy's Journey",'スンディの旅','Soondy 的旅行'],'여행자 이름 (선택)':['Traveler name (optional)','旅人の名前（任意）','旅行者名字（选填）'],
+'기본':['Plain','そのまま','默认'],'병풀 목도리':['Leaf scarf','葉っぱマフラー','叶子围巾'],'여행 가방':['Backpack','リュック','旅行包'],'순디 여행 소품':["Soondy's travel gear",'スンディの旅グッズ','Soondy 的旅行小物'],
+'🎫 순수 여권 받고 출발':['🎫 Get passport & go','🎫 旅券をもらって出発','🎫 领取护照出发'],'여행자':['Traveler','旅人','旅行者'],
+
+'2008년, 우리 북극곰은 멸종위기종이 되었단다.':['In 2008, we polar bears became an endangered species.','2008年、わたしたち北極グマは絶滅危惧種になったんだよ。','2008年，我们北极熊成了濒危物种。'],
+'우도는 제주에서 배로 한 번 더 들어오는 섬이우다.':['Udo is an island one more boat ride off Jeju.','牛島は済州からもうひとつ船で渡る島さ。','牛岛是从济州再坐一趟船才到的小岛。'],
+'2022년부터 농약도 화학비료도 없이 키웠지.':['Since 2022 — no pesticides, no chemical fertilizer.','2022年から、農薬も化学肥料もなしで育ててきたんだ。','从2022年起，不用农药也不用化肥。'],
+'농약 대신 손으로! 잡초 뽑기를 도와주면 도장을 줄게.':["Hands instead of sprays! Help me weed and I'll stamp your passport.",'農薬のかわりに手で！草取りを手伝ってくれたらスタンプをあげるよ。','不用农药，用手！帮我拔杂草就给你盖章。'],
+'고주파 저온 방식이라 성분이 그대로 살아 있어.':['Low-temp, high-frequency extraction keeps the actives intact.','高周波の低温方式だから、成分がそのまま生きてる。','高频低温方式，让成分完好保留。'],
+'온도를 지키며 직접 추출해 봐. 성공하면 도장!':['Try it yourself — hold the temperature and earn a stamp!','温度を守って自分で抽出してみて。成功したらスタンプ！','亲手试试——守住温度，成功就盖章！'],
+'핵심 원료만 담은 원액 에센스를\n겹겹이 바르는 게 믹순 방식이야.':['Pure essences built around one key ingredient,\nlayered one by one — that is the mixsoon way.','主役の原料だけをつめた原液エッセンスを\n重ねてぬるのがミクスン流。','只含核心原料的原液精华，\n一层层叠涂，就是 mixsoon 的方式。'],
+'제품 하나를 톡 눌러 살펴보면 도장을 줄게!':["Tap a product to take a look and I'll stamp your passport!",'製品をひとつタップして見てくれたらスタンプをあげる！','点开一件产品看看，就给你盖章！'],
+'순디 에디션은 북극곰을,\n스마일 그림 제품은 발달장애 작가들을 도와.':['Soondy editions help polar bears;\nsmile-art products support artists with disabilities.','スンディエディションは北極グマを、\nスマイルの絵の製品は障がいのある作家を支えるよ。','Soondy 版帮助北极熊，\n笑脸画产品支持发育障碍艺术家。'],
+'기부 나무에 물을 주면 도장을 줄게!':["Water the giving tree and I'll stamp your passport!",'寄付の木に水をあげたらスタンプをあげる！','给捐赠树浇水，就给你盖章！'],
+'🌱 잡초 뽑기 게임':['🌱 Weeding game','🌱 草取りゲーム','🌱 拔草游戏'],'🌱 잡초 뽑기 게임 성공하기':['🌱 Win the weeding game','🌱 草取りゲームをクリア','🌱 完成拔草游戏'],
+'🌡️ 저온 추출 게임 성공하기':['🌡️ Win the extraction game','🌡️ 低温抽出ゲームをクリア','🌡️ 完成低温萃取游戏'],'🧴 테이블의 제품 하나 살펴보기':['🧴 Look at one product','🧴 製品をひとつ見てみる','🧴 看一件产品'],
+'🌱 손으로 잡초 뽑기':['🌱 Weeding by Hand','🌱 手で草取り','🌱 徒手拔草'],'농약 대신 손으로! 잡초(🌾)만 뽑고 병풀(🌿)은 지켜 주세요.':['Hands, not sprays! Pull only the weeds (🌾) and protect the centella (🌿).','農薬のかわりに手で！雑草(🌾)だけ抜いて、ツボクサ(🌿)は守ってね。','不用农药用手！只拔杂草(🌾)，保护积雪草(🌿)。'],
+'앗, 다시 해 볼까?':['Oops — try again?','あっ、もう一回やる？','哎呀，再来一次？'],'잡초만 골라서 뽑아 보자. 병풀은 소중하니까!':['Pull only the weeds. The centella is precious!','雑草だけえらんで抜こう。ツボクサは大事だからね！','只挑杂草拔。积雪草很珍贵！'],
+'흙이 건강해졌어! 🌱':['The soil is healthy! 🌱','土が元気になった！🌱','土壤变健康了！🌱'],'농약 없이 지킨 밭은 이웃 밭의 흙까지 지켜 줘요.':["A field kept without pesticides protects the neighbors' soil too.",'農薬なしで守った畑は、となりの畑の土まで守ります。','不用农药守护的田地，也守护了邻田的土壤。'],
+'다시 도전':['Try again','もう一度','再试一次'],'앗, 너무 뜨거웠어!':['Oops, too hot!','あっ、熱すぎた！','哎呀，太烫了！'],
+'50℃를 세 번 넘기면 성분이 망가져요. 천천히 다시 해 봐요.':['Cross 50℃ three times and the actives are ruined. Go slowly and try again.','50℃を3回こえると成分がこわれます。ゆっくりもう一度。','超过50℃三次，成分就被破坏了。慢慢再来一次。'],
+'기부 나무':['The Giving Tree','寄付の木','捐赠树'],'💧 물을 주면 마음이 북극으로':['💧 Water it — your heart flies north','💧 水をあげると気持ちが北極へ','💧 浇水，心意飞向北极'],
+'공식 사이트에서 작품 보기':['See the artworks on the official site','公式サイトで作品を見る','去官网看作品'],
+'🧴 팝업으로 바로 가기':['🧴 Go straight to the pop-up','🧴 ポップアップへ直行','🧴 直接去快闪店'],'병풀 트럭':['Centella Truck','ツボクサ トラック','积雪草餐车'],
+'100ml · 워터 타입 에센스':['100ml · water-type essence','100ml・ウォータータイプのエッセンス','100ml · 水感精华'],'50ml · 펌프 타입':['50ml · pump bottle','50ml・ポンプタイプ','50ml · 按压瓶'],'100ml · 에센스':['100ml · essence','100ml・エッセンス','100ml · 精华'],'립밤':['Lip balm','リップバーム','润唇膏'],
+'제주 믹순 밭 병풀을 72시간 저온 추출한 진정 에센스':["A calming essence of centella from mixsoon's Jeju farm, extracted at low temperature for 72 hours",'済州の自社畑のツボクサを72時間低温抽出した鎮静エッセンス','取自济州自家农田的积雪草，经72小时低温萃取的舒缓精华'],
+'정제수, 부틸렌글라이콜, 병풀추출물':['Water, Butylene Glycol, Centella Asiatica Extract','水、BG、ツボクサエキス','水、丁二醇、积雪草提取物'],
+'토너 다음, 아침·저녁으로 얼굴과 목에 적당량을 펴 발라요.':['After toner, apply to face and neck morning and night.','化粧水のあと、朝晩、顔と首に適量をなじませます。','爽肤水后，早晚取适量涂于面部和颈部。'],
+'붉고 예민해진 피부, 진정이 필요한 피부':['Red, sensitive skin that needs calming','赤みが出やすい敏感な肌、鎮静が必要な肌','泛红敏感、需要舒缓的肌肤'],
+'유산균으로 발효한 콩·보리·석류·배로 결을 정돈하는 에센스':['An essence of soybean, barley, pomegranate and pear fermented with lactobacillus, for smoother texture','乳酸菌で発酵させた大豆・大麦・ザクロ・梨でキメを整えるエッセンス','以乳酸菌发酵的大豆、大麦、石榴、梨，抚平肤质的精华'],
+'4가지 식물 발효 원료 (콩·보리·석류·배)':['4 plant ferments (soybean, barley, pomegranate, pear)','4つの植物発酵原料（大豆・大麦・ザクロ・梨）','4种植物发酵原料（大豆、大麦、石榴、梨）'],
+'쫀쫀한 제형이 각질과 피지를 부드럽게 정돈':['Stretchy texture gently tidies dead skin and sebum','とろみのあるテクスチャーが角質と皮脂をやさしくケア','拉丝质地温和整理角质与油脂'],
+'락토바실러스/콩발효추출물 외 식물 발효 원료 (전성분은 패키지 기준)':['Lactobacillus/Soybean Ferment Extract and other plant ferments (see packaging for the full list)','乳酸桿菌/ダイズ発酵エキスほか植物発酵原料（全成分はパッケージ参照）','乳酸杆菌/大豆发酵提取物等植物发酵原料（全成分以包装为准）'],
+'토너 다음 적당량을 3~5분 부드럽게 마사지해 흡수시켜요. 각질 케어는 주 2~3회.':['After toner, massage in gently for 3–5 minutes. For exfoliating care, 2–3 times a week.','化粧水のあと、適量を3〜5分やさしくマッサージしてなじませます。角質ケアは週2〜3回。','爽肤水后取适量，轻柔按摩3~5分钟至吸收。去角质护理每周2~3次。'],
+'거친 결, 넓어 보이는 모공, 칙칙한 피부':['Rough texture, visible pores, dull skin','ごわつき、目立つ毛穴、くすみ','肤质粗糙、毛孔明显、暗沉'],
+'갈락토미세스 발효 여과물로 맑은 광을 채우는 첫 단계 에센스':['The first-layer essence: galactomyces ferment filtrate for a clear glow','ガラクトミセス発酵ろ過物で澄んだツヤを満たす1層目のエッセンス','第一层精华：半乳糖酵母发酵滤液，带来清透光泽'],
+'갈락토미세스 발효 여과물 중심의 단순한 처방':['A simple formula built on galactomyces ferment filtrate','ガラクトミセス発酵ろ過物が主役のシンプル処方','以半乳糖酵母发酵滤液为核心的简单配方'],
+'발효로 잘게 쪼개 흡수가 빠름':['Fermentation breaks it down for fast absorption','発酵で細かくなり、なじみが早い','发酵使分子更小，吸收更快'],
+'갈락토미세스발효여과물, 부틸렌글라이콜':['Galactomyces Ferment Filtrate, Butylene Glycol','ガラクトミセス培養液、BG','半乳糖酵母发酵滤液、丁二醇'],
+'세안·토너 다음, 가장 먼저 두드려 흡수시켜요.':['After cleansing and toner, pat it in first.','洗顔・化粧水のあと、いちばん最初にパッティングします。','洁面、爽肤水后，最先轻拍至吸收。'],
+'칙칙하고 푸석한 피부':['Dull, lacklustre skin','くすんでパサつく肌','暗沉干涩的肌肤'],
+'비피다 발효 추출물로 피부 장벽을 돕는 두 번째 단계 에센스':['The second-layer essence: bifida ferment extract to support the skin barrier','ビフィズス発酵エキスで肌バリアを支える2層目のエッセンス','第二层精华：二裂酵母发酵提取物，帮助肌肤屏障'],
+'비피다 발효 추출물 중심 처방':['Built on bifida ferment extract','ビフィズス発酵エキスが主役の処方','以二裂酵母发酵提取物为核心'],
+'약해진 장벽과 속건조 케어':['Cares for a weakened barrier and inner dryness','弱ったバリアとインナードライをケア','呵护受损屏障与内干'],
+'정제수, 부틸렌글라이콜, 비피다발효추출물, 글리세린':['Water, Butylene Glycol, Bifida Ferment Extract, Glycerin','水、BG、ビフィズス菌発酵エキス、グリセリン','水、丁二醇、二裂酵母发酵提取物、甘油'],
+'갈락토미세스 다음, 두드려 흡수시켜요.':['Pat in after the galactomyces essence.','ガラクトミセスのあとにパッティングします。','在半乳糖酵母精华之后轻拍吸收。'],
+'건조하고 장벽이 약해진 피부':['Dry skin with a weakened barrier','乾燥してバリアが弱った肌','干燥、屏障受损的肌肤'],
+'보르네오 일리페 버터를 담은 립밤. 하나 팔릴 때마다 나무 한 그루를 심어요':['A lip balm with Borneo illipe butter. One tree is planted for every balm sold','ボルネオのイリッペバター配合リップ。1本売れるたびに木を1本植えます','含婆罗洲 Illipe 脂的润唇膏。每售出一支就种一棵树'],
+'일리페 버터 외 (용량·전성분은 공식 자료로 확인 예정)':['Illipe butter and more (size and full ingredients to be confirmed from official data)','イリッペバターほか（容量・全成分は公式資料で確認予定）','Illipe 脂等（规格与全成分待官方资料确认）'],
+'건조할 때마다 입술에 얇게 발라요.':['Apply a thin layer whenever lips feel dry.','乾燥が気になるたび、唇にうすくぬります。','唇部干燥时薄涂一层。'],
+'건조하고 트는 입술':['Dry, chapped lips','乾燥して荒れる唇','干燥起皮的双唇'],
+'3단 레이어링 세트':['3 Layering Set','3ステップ レイヤリングセット','3步叠涂套装'],
+'갈락토미세스 → 비피다 → 병풀 순서로 겹쳐 바르는 믹순 대표 루틴':["mixsoon's signature routine: layer galactomyces → bifida → centella",'ガラクトミセス → ビフィズス → ツボクサの順に重ねる、ミクスン定番ルーティン','mixsoon 招牌护肤法：半乳糖酵母 → 二裂酵母 → 积雪草依次叠涂'],
+'1단계 갈락토미세스: 광채':['Step 1 Galactomyces: glow','1層目 ガラクトミセス：ツヤ','第1步 半乳糖酵母：光泽'],'2단계 비피다: 장벽':['Step 2 Bifida: barrier','2層目 ビフィズス：バリア','第2步 二裂酵母：屏障'],'3단계 병풀: 진정':['Step 3 Centella: calm','3層目 ツボクサ：鎮静','第3步 积雪草：舒缓'],
+'각 제품 전성분과 동일':['Same as each individual product','各製品の全成分と同じ','与各单品全成分相同'],
+'세안·토너 다음 1→2→3 순서로 한 겹씩 두드려 흡수시켜요.':['After cleansing and toner, pat in one layer at a time in order 1→2→3.','洗顔・化粧水のあと、1→2→3の順に1層ずつパッティングします。','洁面、爽肤水后，按1→2→3顺序逐层轻拍吸收。'],
+'무엇부터 쓸지 고민될 때':['When you are not sure where to start','何から使うか迷ったときに','不知道从哪款开始时'],
+'핵심 포인트':['Key points','ポイント','核心要点'],'전성분':['Ingredients','全成分','全成分'],'사용법':['How to use','使い方','使用方法'],'이런 피부에':['Good for','こんな肌に','适合肌肤'],
+'레이어링 {n}단계':['Layering step {n}','レイヤリング {n}層目','叠涂第{n}步'],'함께 보기':['See also','あわせて見る','一起看看'],
+'콩 라인':['Bean Line','ビーンライン','豆系列'],'병풀 라인':['Centella Line','ツボクサライン','积雪草系列'],'레이어링 바':['Layering Bar','レイヤリングバー','叠涂吧台'],'쌀 라인':['Rice Line','ライスライン','大米系列'],'팩 · 패드':['Packs & Pads','パック・パッド','面膜 · 棉片'],
+'에센스 레이어링 세트 NO.1':['Essence Layering Set NO.1','エッセンス レイヤリングセット NO.1','精华叠涂套装 NO.1'],'갈락토미세스 + 비피다 + 병풀':['Galactomyces + Bifida + Centella','ガラクトミセス + ビフィズス + ツボクサ','半乳糖酵母 + 二裂酵母 + 积雪草'],
+'병풀 클렌징 폼':['Centella Cleansing Foam','ツボクサ クレンジングフォーム','积雪草洁面泡沫'],'150ml · 폼 클렌저':['150ml · foam cleanser','150ml・洗顔フォーム','150ml · 洁面泡沫'],
+'병풀 추출물 32.8%를 담은 순한 약산성 폼 클렌저':['A gentle, mildly acidic foam cleanser with 32.8% centella extract','ツボクサエキス32.8%配合の、やさしい弱酸性洗顔フォーム','含32.8%积雪草提取物的温和弱酸性洁面泡沫'],
+'병풀 추출물 32.8%':['32.8% centella extract','ツボクサエキス32.8%','积雪草提取物32.8%'],'pH 4~5 약산성 · 비건 · 무향료':['pH 4–5 · vegan · fragrance-free','pH 4〜5 弱酸性・ヴィーガン・無香料','pH 4~5 弱酸性 · 纯素 · 无香料'],'당김 없이 순하게 세안':['Cleanses gently without tightness','つっぱらず、やさしく洗える','温和洁面不紧绷'],
+'손에서 거품을 내 젖은 얼굴에 마사지한 뒤 미온수로 헹궈요.':['Lather in your hands, massage onto damp skin, then rinse with lukewarm water.','手で泡立て、ぬらした顔にマッサージし、ぬるま湯で洗い流します。','在手中打出泡沫，按摩湿润的面部后用温水冲净。'],
+'예민하고 쉽게 붉어지는 피부':['Sensitive skin that reddens easily','敏感で赤くなりやすい肌','敏感、容易泛红的肌肤'],
+'시카히알 딥 수딩 크림':['Cica-Hyal Deep Soothing Cream','シカヒアル ディープスージングクリーム','Cica-Hyal 深层舒缓霜'],'50ml · 크림':['50ml · cream','50ml・クリーム','50ml · 面霜'],'시카 라인의 딥 수딩 크림':['The deep soothing cream of the cica line','シカラインのディープスージングクリーム','Cica 系列的深层舒缓霜'],'시카 라인 · 진정 크림':['Cica line · soothing cream','シカライン・鎮静クリーム','Cica 系列 · 舒缓霜'],
+'진정과 보습이 함께 필요한 피부':['Skin that needs both calming and moisture','鎮静と保湿の両方が必要な肌','同时需要舒缓与保湿的肌肤'],
+'스킨케어 마지막 단계에 얼굴 전체에 펴 발라요.':['Smooth over the whole face as the last skincare step.','スキンケアの最後に顔全体になじませます。','护肤最后一步，涂抹全脸。'],
+'전성분은 제품 패키지 기준이에요 (확인 예정)':['See the product packaging for the full list (to be confirmed)','全成分は製品パッケージをご確認ください（確認予定）','全成分以产品包装为准（待确认）'],
+'사용법은 패키지 안내를 따라 주세요.':['Please follow the directions on the package.','使い方はパッケージの案内に従ってください。','使用方法请参照包装说明。'],
+'콩 크림':['Bean Cream','ビーンクリーム','豆面霜'],'65ml · 크림':['65ml · cream','65ml・クリーム','65ml · 面霜'],
+'콩·배·석류·보리 발효 추출물을 담은 쫀쫀한 보습 크림':['A rich moisturising cream with fermented bean, pear, pomegranate and barley extracts','大豆・梨・ザクロ・大麦の発酵エキスを配合した、もっちり保湿クリーム','含大豆、梨、石榴、大麦发酵提取物的浓润保湿霜'],
+'콩 에센스와 같은 식물 발효 원료':['The same plant ferments as Bean Essence','ビーンエッセンスと同じ植物発酵原料','与豆精华相同的植物发酵原料'],'끈적임 없이 촉촉한 보습막':['A moist, non-sticky protective layer','べたつかず、うるおいの膜','不黏腻的水润保湿膜'],'슬리핑 팩처럼 도톰하게 발라도 좋아요':['Also good applied thickly as a sleeping pack','スリーピングパックのように厚めにぬってもOK','也可厚涂当作睡眠面膜'],
+'토너 다음 얼굴 전체에 펴 발라 흡수시켜요.':['After toner, spread over the face and let it absorb.','化粧水のあと、顔全体になじませます。','爽肤水后涂抹全脸至吸收。'],'푸석하고 건조한 피부':['Dry, lacklustre skin','パサついて乾燥する肌','干燥无光的肌肤'],
+'콩 클렌징 오일':['Bean Cleansing Oil','ビーン クレンジングオイル','豆卸妆油'],'195ml · 클렌징 오일':['195ml · cleansing oil','195ml・クレンジングオイル','195ml · 卸妆油'],
+'콩 에센스의 발효 원료를 담은 산뜻한 클렌징 오일':["A light cleansing oil with Bean Essence's fermented ingredients",'ビーンエッセンスの発酵原料を配合した、さっぱりクレンジングオイル','含豆精华发酵原料的清爽卸妆油'],
+'콩·보리 발효 원료':['Fermented soybean and barley','大豆・大麦の発酵原料','大豆、大麦发酵原料'],'워터프루프 메이크업까지 말끔하게':['Removes even waterproof makeup','ウォータープルーフメイクまでしっかりオフ','连防水彩妆也能卸净'],'18가지 성분의 단순한 처방':['A simple formula of 18 ingredients','18成分のシンプル処方','仅18种成分的简单配方'],
+'마른 얼굴에 2~3펌프를 마사지하고, 물을 묻혀 유화한 뒤 미온수로 헹궈요.':['Massage 2–3 pumps onto a dry face, add water to emulsify, then rinse with lukewarm water.','乾いた顔に2〜3プッシュをなじませ、水を加えて乳化し、ぬるま湯で洗い流します。','取2~3泵按摩干燥面部，加水乳化后用温水冲净。'],
+'메이크업과 선크림을 지우는 첫 세안':['First cleanse for makeup and sunscreen','メイクと日焼け止めを落とす最初の洗顔','卸除彩妆与防晒的第一步清洁'],
+'콩 콜라겐 하이드로겔 마스크':['Bean Collagen Hydrogel Mask','ビーン コラーゲン ハイドロゲルマスク','豆胶原水凝胶面膜'],'5매입 · 하이드로겔 마스크':['5 sheets · hydrogel mask','5枚入り・ハイドロゲルマスク','5片装 · 水凝胶面膜'],'콩 라인의 콜라겐 하이드로겔 마스크':['The collagen hydrogel mask of the bean line','ビーンラインのコラーゲン ハイドロゲルマスク','豆系列的胶原水凝胶面膜'],
+'상·하 2피스 하이드로겔 시트':['Two-piece hydrogel sheet (upper and lower)','上下2ピースのハイドロゲルシート','上下两片式水凝胶膜'],'세안·토너 다음, 필름을 떼고 위아래 시트를 얼굴에 밀착해요.':['After cleansing and toner, peel off the film and fit the upper and lower sheets to your face.','洗顔・化粧水のあと、フィルムをはがして上下のシートを顔に密着させます。','洁面、爽肤水后，撕下保护膜，将上下两片贴合面部。'],'탄력과 수분이 필요한 날':['Days when skin needs bounce and moisture','ハリとうるおいがほしい日に','需要弹力与水分的日子'],
+'퍼플라이스 TXA 토닝 세럼':['Purple Rice TXA Toning Serum','パープルライス TXA トーニングセラム','紫米 TXA 匀亮精华'],'30ml · 세럼':['30ml · serum','30ml・セラム','30ml · 精华'],'트라넥사믹애씨드를 담은 퍼플라이스 라인 토닝 세럼':['The toning serum of the purple rice line, with tranexamic acid','トラネキサム酸配合、パープルライスラインのトーニングセラム','含传明酸的紫米系列匀亮精华'],
+'퍼플라이스 라인':['Purple rice line','パープルライスライン','紫米系列'],'트라넥사믹애씨드(TXA) 토닝 케어':['Tranexamic acid (TXA) toning care','トラネキサム酸（TXA）トーニングケア','传明酸（TXA）匀亮护理'],'토너 다음 적당량을 얼굴에 펴 발라요.':['After toner, smooth an appropriate amount over the face.','化粧水のあと、適量を顔になじませます。','爽肤水后取适量涂抹面部。'],'칙칙한 피부 톤이 고민일 때':['When dull skin tone is your concern','くすんだ肌トーンが気になるときに','在意肤色暗沉时'],
+'퍼플라이스 TXA 토닝 캡슐 크림':['Purple Rice TXA Toning Capsule Cream','パープルライス TXA トーニング カプセルクリーム','紫米 TXA 匀亮胶囊霜'],'50ml · 캡슐 크림':['50ml · capsule cream','50ml・カプセルクリーム','50ml · 胶囊霜'],'트라넥사믹애씨드 캡슐을 담은 퍼플라이스 라인 크림':['The purple rice line cream with tranexamic acid capsules','トラネキサム酸カプセル入り、パープルライスラインのクリーム','含传明酸胶囊的紫米系列面霜'],
+'멜팅 콜라겐 넥 앤 포헤드 필름':['Melting Collagen Neck & Forehead Film','メルティング コラーゲン ネック＆フォアヘッドフィルム','融化胶原颈部&额头膜'],'5회분 · 5매입':['5 uses · 5 sheets','5回分・5枚入り','5次量 · 5片装'],'목과 이마에 붙이는 멜팅 콜라겐 필름':['A melting collagen film for the neck and forehead','首とおでこに貼るメルティング コラーゲンフィルム','贴于颈部和额头的融化胶原膜'],'목·이마 전용 필름':['Film made for neck and forehead','首・おでこ専用フィルム','颈部、额头专用膜'],'목과 이마 탄력이 고민일 때':['When neck and forehead firmness is your concern','首とおでこのハリが気になるときに','在意颈部与额头紧致时'],
+'멜팅 콜라겐 치크 필름':['Melting Collagen Cheek Film','メルティング コラーゲン チークフィルム','融化胶原脸颊膜'],'5회분 · 10매입':['5 uses · 10 sheets','5回分・10枚入り','5次量 · 10片装'],'볼에 붙이는 멜팅 콜라겐 필름':['A melting collagen film for the cheeks','ほおに貼るメルティング コラーゲンフィルム','贴于脸颊的融化胶原膜'],'볼 전용 필름':['Film made for cheeks','ほお専用フィルム','脸颊专用膜'],'볼 탄력이 고민일 때':['When cheek firmness is your concern','ほおのハリが気になるときに','在意脸颊紧致时'],
+'🧴 라인 존에서 제품 하나 살펴보기':['🧴 Look at a product in a line zone','🧴 ラインゾーンで製品を見てみる','🧴 在系列区看一件产品'],
+};
+// long passages: [ko, en, ja, zh]
+const LONG = {
+INTRO_P:["녹아가는 북극을 떠난 아기 북극곰 순디.<br>제주 우도 병풀밭까지, '순수함'이 어디서 오는지 찾아 떠나요.","Soondy, a baby polar bear, leaves the melting Arctic.<br>Travel to the centella fields of Udo, Jeju, to find where “pure” comes from.","とけていく北極を旅立った子グマのスンディ。<br>済州・牛島のツボクサ畑まで、「純粋」のふるさとを探しに。","小北极熊 Soondy 离开了正在融化的北极。<br>一路前往济州牛岛的积雪草田，寻找“纯净”的来处。"],
+B_ARCTIC:["<ul><li>2008년, 북극곰이 멸종위기종으로 지정됐어요.</li><li>북극곰을 기억해 달라는 마음으로 마스코트 '순디'가 태어났어요.</li><li>순디가 그려진 믹순 제품 수익금 일부는 환경운동연합에 기부돼요.</li></ul>","<ul><li>In 2008, polar bears were listed as an endangered species.</li><li>Soondy the mascot was born so people would remember them.</li><li>Part of the proceeds from Soondy-edition products goes to the Korean Federation for Environmental Movement.</li></ul>","<ul><li>2008年、北極グマは絶滅危惧種に指定されました。</li><li>北極グマを忘れないでほしい、という思いからマスコット「スンディ」が生まれました。</li><li>スンディが描かれた製品の収益の一部は、韓国の環境運動連合に寄付されます。</li></ul>","<ul><li>2008年，北极熊被列为濒危物种。</li><li>为了让大家记住北极熊，吉祥物“Soondy”诞生了。</li><li>印有 Soondy 的产品部分收益将捐给韩国环境运动联合。</li></ul>"],
+B_FARM:["<ul><li>믹순은 2022년부터 제주 우도에서 병풀을 직접 키워요.</li><li>농약·화학비료 없이 재배해요.</li><li>농약을 치지 않는 밭은 흙이 건강하게 남고, 그만큼 이웃 땅의 흙도 함께 지켜져요.</li><li>모든 제품은 잔류농약·중금속 검사를 여러 번 거쳐요.</li></ul>","<ul><li>Since 2022, mixsoon has grown its own centella on Udo, Jeju.</li><li>No pesticides or chemical fertilizers.</li><li>A field without pesticides keeps its soil healthy — and helps protect the neighboring soil too.</li><li>Every product goes through repeated tests for pesticide residue and heavy metals.</li></ul>","<ul><li>ミクスンは2022年から済州・牛島でツボクサを自社栽培しています。</li><li>農薬・化学肥料は使いません。</li><li>農薬を使わない畑は土が元気なまま残り、となりの土地の土も一緒に守られます。</li><li>すべての製品は残留農薬・重金属の検査を何度も受けています。</li></ul>","<ul><li>自2022年起，mixsoon 在济州牛岛亲自种植积雪草。</li><li>不使用农药和化肥。</li><li>不打农药的田地土壤保持健康，也一并守护了邻近土地的土壤。</li><li>所有产品都经过多次农药残留和重金属检测。</li></ul>"],
+B_LAB:["<ul><li>높은 온도로 끓이면 유효 성분이 파괴되고 원치 않는 성분이 생길 수 있어요.</li><li>믹순은 50℃ 이하, 고주파 저온 방식으로 72시간 추출해요.</li><li>일부 에센스는 72시간 발효를 거쳐 입자를 잘게 쪼개 흡수를 도와요.</li></ul>","<ul><li>Boiling at high heat can destroy active ingredients and create unwanted ones.</li><li>mixsoon extracts for 72 hours under 50℃ with a low-temperature, high-frequency method.</li><li>Some essences are also fermented for 72 hours, breaking particles down for better absorption.</li></ul>","<ul><li>高温で煮ると有効成分がこわれ、望ましくない成分が生まれることがあります。</li><li>ミクスンは50℃以下の高周波低温方式で72時間かけて抽出します。</li><li>一部のエッセンスは72時間発酵させ、粒子を細かくして浸透を助けます。</li></ul>","<ul><li>高温煮沸会破坏有效成分，还可能产生不需要的成分。</li><li>mixsoon 采用50℃以下的高频低温方式萃取72小时。</li><li>部分精华还经过72小时发酵，使颗粒更细，更易吸收。</li></ul>"],
+B_BORNEO:["<ul><li>보르네오 열대우림은 지난 50년간 약 56%가 사라졌다고 해요.</li><li>일리페 버터 립밤 1개가 팔릴 때마다 믹순 이름으로 나무 한 그루를 심어요.</li><li>원료를 생산하는 다약족의 생계와 복지도 함께 지원해요.</li></ul>","<ul><li>About 56% of Borneo's rainforest is said to have been lost in the past 50 years.</li><li>For every Illipe butter lip balm sold, a tree is planted in mixsoon's name.</li><li>mixsoon also supports the livelihoods and welfare of the Dayak people who produce the ingredient.</li></ul>","<ul><li>ボルネオの熱帯雨林は、この50年で約56%が失われたといわれます。</li><li>イリッペバターのリップが1本売れるたび、ミクスンの名前で木を1本植えます。</li><li>原料をつくるダヤク族の暮らしと福祉も支援しています。</li></ul>","<ul><li>据说婆罗洲的热带雨林在过去50年间消失了约56%。</li><li>每售出一支 Illipe 脂润唇膏，就以 mixsoon 的名义种一棵树。</li><li>同时支持生产原料的达雅族人的生计与福利。</li></ul>"],
+G_P:["믹순은 발달장애 예술인 단체 '평범한 마법봉'을 공식 후원해요. 작가들의 스마일 드로잉이 담긴 제품 수익 일부가 매달 작가들에게 전달돼요.","mixsoon is an official supporter of “Pyeongbeomhan Mabeopbong”, an arts group for artists with developmental disabilities. Part of the proceeds from products featuring their smile drawings goes to the artists every month.","ミクスンは発達障がいのあるアーティスト団体「平凡な魔法の杖」を公式に支援しています。作家のスマイルドローイング入り製品の収益の一部が、毎月作家に届けられます。","mixsoon 正式赞助发育障碍艺术家团体“平凡的魔法棒”。印有艺术家笑脸画作的产品，部分收益每月交给艺术家。"],
+G_N:["작가들의 실제 작품은 공식 사이트에서 볼 수 있어요. 여기 그림은 작품 이미지가 들어갈 자리예요.","See the artists' real works on the official site. The pictures here mark where the artwork images will go.","作家の実際の作品は公式サイトでご覧いただけます。ここの絵は作品画像が入る場所です。","艺术家的真实作品请在官网查看。这里的图片是作品图像的预留位置。"],
+};
+const LANGS = ['ko', 'en', 'ja', 'zh'];
+let LANG = (() => { try { const s = localStorage.getItem('soondy-lang'); if (LANGS.includes(s)) return s; } catch (e) { } const n = (navigator.language || 'ko').slice(0, 2); return LANGS.includes(n) ? n : 'en'; })();
+function L(k, p) { let s; if (LONG[k]) s = LONG[k][LANGS.indexOf(LANG)]; else { const t = TR[k]; s = LANG === 'ko' || !t ? k : t[LANGS.indexOf(LANG) - 1]; } if (p) for (const q in p) s = s.split('{' + q + '}').join(p[q]); return s; }
+const LL = s => typeof s === 'string' && s.startsWith('📖 ') ? '📖 ' + L(s.slice(3)) : L(s);
+const REDRAW = [];
+const STORE = () => LANG === 'ko' ? 'https://mixsoon.co.kr' : 'https://mixsoon.us';
+
+
+/* ============ utils ============ */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerpAngle = (a, b, t) => { const d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; };
+function rng(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(20261122);
+const pick = a => a[Math.floor(R() * a.length)];
+const COARSE = matchMedia('(pointer:coarse)').matches;
+if (COARSE) document.body.classList.add('coarse');
+function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+function fbm(x, y) { let s = 0, a = 0.5; for (let i = 0; i < 4; i++) { s += a * vnoise(x, y); x *= 2.03; y *= 2.03; a *= 0.5; } return s / 0.9375; }
+
+await Promise.race([Promise.all([document.fonts.load('60px Jua'), document.fonts.load('30px "Gowun Dodum"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
+
+document.querySelector('#loading').firstChild.textContent = L('순디가 짐 싸는 중… 🧳'); document.querySelector('#loading small').textContent = L('3D 월드를 준비하고 있어요');
+// Soondy's generated 3D model (falls back to the code-built bear if it can't load)
+let GLB = null; const USE_GLB = false; // AI mesh has the hugging pose baked in; the code-built Soondy keeps arms at her sides
+if (USE_GLB) try { const g = await Promise.race([new GLTFLoader().loadAsync('./soondy.json'), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 15000))]); GLB = g.scene; GLB.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.side = THREE.FrontSide; o.material.roughness = 0.9; o.material.metalness = 0; o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.16; } }); } catch (e) { GLB = null; }
+
+/* ============ state ============ */
+const S = { stamps: {}, leaves: 0, nick: '여행자', zone: 'arctic', ended: false, intro: true, locked: false, flying: false, inside: false, cine: null, waters: 0, met: {} };
+const IN = { x: 400, y: -300, z: 0 }; // pop-up store interior lives far below the world
+
+/* ============ world shape ============ */
+const FARM = { x0: 6, x1: 30, z0: -50, z1: -34 };
+const HILLS = [[50, -32, 13, 338], [18, 2, 7, 242], [-10, 20, 3, 160], [40, 14, 3.2, 200], [-24, -4, 2.6, 130], [72, 22, 3.5, 110]];
+const FLAT = [[-130, 0, 10, 1.2], [-44, 8, 10, 1.0], [66, -4, 11, 2.2], [50, 34, 12, 1.9], [10, 38, 13, 1.4], [0, -42, 5, 1.7], [-38, 1, 4, 1.1], [50, -32, 4.5, null], [18, 2, 4, null], [72, 21, 3.5, null]];
+const CANOLA = [[-8, -24, 13], [31, 15, 8], [61, 22, 6]];
+function segDist(px, pz, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az; const t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(px - ax - dx * t, pz - az - dz * t); }
+function rectDist(x, z, r) { const dx = Math.max(r.x0 - x, 0, x - r.x1), dz = Math.max(r.z0 - z, 0, z - r.z1); return Math.hypot(dx, dz); }
+// winding main loop + a cross path over the central oreum
+const LOOP_PTS = [[-40, 8], [-33, 2], [-28, -8], [-20, -12], [-12, -20], [-16, -28], [-6, -32], [2, -26], [12, -29.5], [18, -31.5], [27, -29], [34, -24], [46, -18], [38, -28], [50, -22], [42, -32], [50, -32], [57, -28], [60, -20], [56, -12], [61, -3], [62, 4], [70, 10], [72, 20], [66, 29], [60.5, 33.5], [58.5, 27.6], [50, 26.4], [42, 29.5], [36, 28], [30, 36], [24, 30], [16, 34], [10, 30], [2, 32], [-6, 34], [-14, 26], [-18, 20], [-28, 22], [-34, 14]];
+const CROSS_PTS = [[2, -26], [8, -14], [12, -6], [18, 2], [26, 8], [28, 20], [30, 36]];
+const curve = (pts, closed, n) => new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], 0, p[1])), closed, 'centripetal').getPoints(n);
+const LOOP = curve(LOOP_PTS, true, 260), CROSS = curve(CROSS_PTS, false, 56);
+const SEGS = []; for (const L of [LOOP, CROSS]) for (let i = 0; i < L.length - 1; i++) SEGS.push([L[i].x, L[i].z, L[i + 1].x, L[i + 1].z]);
+// path-distance grid (built once → cheap lookups for terrain colour, planting, map)
+const PG = { x0: -60, z0: -70, w: 150, h: 140 }; const PGD = new Float32Array(PG.w * PG.h);
+for (let j = 0; j < PG.h; j++) for (let i = 0; i < PG.w; i++) { let d = 99; const x = PG.x0 + i, z = PG.z0 + j; for (const s of SEGS) { const dd = segDist(x, z, s[0], s[1], s[2], s[3]); if (dd < d) d = dd; } PGD[j * PG.w + i] = d; }
+function pathDist(x, z) { const fx = clamp(x - PG.x0, 0, PG.w - 1.001), fz = clamp(z - PG.z0, 0, PG.h - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j; const a = PGD[j * PG.w + i], b = PGD[j * PG.w + i + 1], c = PGD[(j + 1) * PG.w + i], d = PGD[(j + 1) * PG.w + i + 1]; return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+function canolaK(x, z) { let k = 9; for (const c of CANOLA) k = Math.min(k, Math.hypot(x - c[0], z - c[1]) / c[2] + (vnoise(x * 0.2, z * 0.2) - 0.5) * 0.3); return k; }
+function baseH(x, z) {
+  const n = fbm(x * 0.04 + 3.1, z * 0.04 + 7.7);
+  const d1 = Math.hypot((x - 20) / 84, z / 66) + (n - 0.5) * 0.22, m1 = 1 - smooth(0.66, 1.0, d1);
+  const n2 = fbm(x * 0.09 + 11, z * 0.09 + 2);
+  const d2 = Math.hypot(x + 130, z * 1.1) / 24 + (n2 - 0.5) * 0.3, m2 = 1 - smooth(0.55, 1.0, d2);
+  let hill = 0; for (const h of HILLS) hill += h[2] * Math.exp(-((x - h[0]) ** 2 + (z - h[1]) ** 2) / h[3]);
+  return -2.6 + m1 * (3.9 + n * 2.2 + hill) + m2 * (3.7 + n2 * 0.7);
+}
+for (const f of FLAT) if (f[3] === null) f[3] = baseH(f[0], f[1]) - 0.25;
+function terrainH(x, z) {
+  let h = baseH(x, z);
+  for (const f of FLAT) { const d = Math.hypot(x - f[0], z - f[1]); if (d < f[2]) { const t = 1 - smooth(f[2] * 0.55, f[2], d); h += (f[3] - h) * t; } }
+  const rd = rectDist(x, z, FARM); if (rd < 6) { const t = 1 - smooth(0, 6, rd); h += (1.6 - h) * t; }
+  return h;
+}
+const onDock = (x, z) => x > -60.5 && x < -47.5 && z > 6.9 && z < 9.1;
+function groundY(x, z) {
+  if (S.inside) return IN.y;
+  let h = terrainH(x, z);
+  if (Math.hypot(x - 10, z - 38) < 7.5) h = Math.max(h, 1.52);
+  if (onDock(x, z)) h = Math.max(h, 0.75);
+  return h;
+}
+function walkable(x, z) {
+  if (S.inside) return Math.abs(x - IN.x) < BW - 0.7 && Math.abs(z - IN.z) < BD - 0.7;
+  return (terrainH(x, z) > 0.32 || onDock(x, z)) && x > -165 && x < 110 && Math.abs(z) < 78;
+}
+
+/* ============ renderer / scene ============ */
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+let DPR = Math.min(devicePixelRatio, COARSE ? 1.75 : 2);
+renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 800);
+scene.fog = new THREE.Fog(0xd6ebf5, 90, 330);
+addEventListener('resize', () => { if (S.inside) camT.dist = isoDist(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+const SUN_DIR = new THREE.Vector3(0.55, 0.62, 0.36).normalize();
+const hemi = new THREE.HemisphereLight(0xe6f4ff, 0x7c9a63, 1.0); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.4);
+sun.castShadow = true; sun.shadow.mapSize.set(COARSE ? 1536 : 2048, COARSE ? 1536 : 2048);
+Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 180 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; scene.add(sun, sun.target);
+
+/* ============ materials / helpers ============ */
+const MATS = {};
+function M(c, o) { const k = c + JSON.stringify(o || {}); return MATS[k] || (MATS[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o || {}))); }
+function velvet(c) { return new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.92, sheen: 0.8, sheenColor: new THREE.Color(0xfff6ea), sheenRoughness: 0.6, emissive: c, emissiveIntensity: 0.17 }); }
+function canvasTex(w, h, draw, live) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.canvas = c; if (live) REDRAW.push(() => { x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; }); return t; }
+function rr(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+const SPH = new THREE.SphereGeometry(1, 32, 20);
+function blob(parent, mat, x, y, z, sx, sy = sx, sz = sx) { const m = new THREE.Mesh(SPH, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; parent.add(m); return m; }
+const tmpC = new THREE.Color(), dummy = new THREE.Object3D();
+function inst(geo, mat, list, cast = true) {
+  const m = new THREE.InstancedMesh(geo, mat, list.length);
+  list.forEach((o, i) => { dummy.position.set(o.x, o.y, o.z); dummy.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0); dummy.scale.set(o.sx || 1, o.sy || o.sx || 1, o.sz || o.sx || 1); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (o.c !== undefined) m.setColorAt(i, tmpC.set(o.c)); });
+  m.castShadow = cast; m.receiveShadow = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; scene.add(m); return m;
+}
+function place(obj, x, z, rotY = 0, yOff = 0) { obj.position.set(x, groundY(x, z) + yOff, z); obj.rotation.y = rotY; scene.add(obj); return obj; }
+const faceTo = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
+
+/* ============ sky / water / terrain ============ */
+const SKY = { dayTop: new THREE.Color(0x4f9ddb), dayHor: new THREE.Color(0xd6ebf5), duskTop: new THREE.Color(0x1a2456), duskHor: new THREE.Color(0xf0c3cf), room: new THREE.Color(0xf1f2ee) };
+const skyU = { top: { value: SKY.dayTop.clone() }, hor: { value: SKY.dayHor.clone() }, sunDir: { value: SUN_DIR } };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
+  vertexShader: `varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
+  fragmentShader: `uniform vec3 top,hor,sunDir; varying vec3 vP;
+  void main(){ float h=vP.y; vec3 c=mix(hor,top,smoothstep(0.0,0.6,max(h,0.0)));
+    float s=max(dot(vP,sunDir),0.0); c+=vec3(1.0,0.88,0.7)*(pow(s,700.0)*2.5+pow(s,10.0)*0.22);
+    gl_FragColor=vec4(c,1.0);
+    #include <colorspace_fragment>
+  }`
+}));
+sky.renderOrder = -1; scene.add(sky);
+const waterU = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uDeep: { value: new THREE.Color(0x1b7aa6) }, uShallow: { value: new THREE.Color(0x63d0d3) }, uSun: { value: SUN_DIR } }]);
+const water = new THREE.Mesh((() => { const g = new THREE.PlaneGeometry(900, 900, 150, 150); g.rotateX(-Math.PI / 2); g.translate(-30, 0, 0); return g; })(),
+  new THREE.ShaderMaterial({
+    uniforms: waterU, fog: true, transparent: true,
+    vertexShader: `#include <fog_pars_vertex>
+    uniform float uTime; varying vec3 vW; varying vec3 vN;
+    void main(){ vec3 p=position;
+      float a=p.x*0.18+uTime*1.1, b=p.z*0.23+uTime*0.8, c=(p.x+p.z)*0.5+uTime*1.7;
+      p.y+=sin(a)*0.16+sin(b)*0.12+sin(c)*0.05;
+      float dx=cos(a)*0.0288+cos(c)*0.025, dz=cos(b)*0.0276+cos(c)*0.025;
+      vN=normalize(vec3(-dx,1.0,-dz));
+      vec4 wp=modelMatrix*vec4(p,1.0); vW=wp.xyz;
+      vec4 mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;
+      #include <fog_vertex>
+    }`,
+    fragmentShader: `#include <fog_pars_fragment>
+    uniform vec3 uDeep,uShallow,uSun; uniform float uTime; varying vec3 vW; varying vec3 vN;
+    void main(){ vec3 V=normalize(cameraPosition-vW); vec3 N=normalize(vN);
+      float fres=pow(1.0-max(dot(N,V),0.0),3.0);
+      float d1=length((vW.xz-vec2(20.0,0.0))/vec2(84.0,66.0)); float d2=length((vW.xz-vec2(-130.0,0.0))*vec2(1.0,1.1))/24.0;
+      float sh=1.0-smoothstep(0.82,1.22,min(d1,d2));
+      vec3 col=mix(uDeep,uShallow,sh);
+      col=mix(col,vec3(0.86,0.94,1.0),fres*0.55);
+      vec3 H=normalize(uSun+V); col+=vec3(1.0,0.95,0.85)*pow(max(dot(N,H),0.0),220.0)*1.4;
+      float sp=step(0.985,fract(sin(dot(floor(vW.xz*3.0),vec2(12.9,78.2)))*43758.5+uTime*0.6));
+      col+=sp*0.12*sh;
+      gl_FragColor=vec4(col,0.93);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      #include <fog_fragment>
+    }`
+  }));
+scene.add(water);
+mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), M(0x1a5f80), -30, -2.8, 0).castShadow = false;
+function groundColor(x, z, h, c) {
+  const n = fbm(x * 0.28, z * 0.28);
+  if (x < -95) { if (h < 0.25) return c.set(0xa9d0de); return c.set(0xf2f7fb).lerp(tmpC.set(0xd8e8f3), n); }
+  if (h < 0.15) return c.set(0xcdb98a);
+  if (h < 0.6) return c.set(0xeddcaa).lerp(tmpC.set(0xdcc690), n);
+  if (rectDist(x, z, FARM) < 0.3) return c.set(0x6e5240);
+  const pd = pathDist(x, z);
+  if (pd < 1.3) return c.set(0xe6d4a6).lerp(tmpC.set(0xd4bf8d), n);
+  c.set(0x97c86e).lerp(tmpC.set(0x5f9b4c), n);
+  if (h > 5) c.lerp(tmpC.set(0x86b25e), Math.min(1, (h - 5) / 6));
+  const ck = canolaK(x, z); if (ck < 1) c.lerp(tmpC.set(0xc9c23a), smooth(1, 0.8, ck) * 0.85);
+  return c;
+}
+const terrain = (() => {
+  const g = new THREE.PlaneGeometry(280, 160, 224, 128); g.rotateX(-Math.PI / 2); g.translate(-27.5, 0, 0);
+  const p = g.attributes.position, cols = new Float32Array(p.count * 3), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), h = terrainH(x, z); p.setY(i, h); groundColor(x, z, h, c); cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })); m.receiveShadow = true; scene.add(m); return m;
+})();
+
+/* ============ pooled FX sprites (no runtime allocation → no hitch) ============ */
+const TEX = {
+  halo: canvasTex(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }),
+  heart: canvasTex(64, 64, x => { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(32, 54); x.bezierCurveTo(4, 34, 8, 8, 32, 20); x.bezierCurveTo(56, 8, 60, 34, 32, 54); x.fill(); }),
+  star: canvasTex(64, 64, x => { x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 9 : 30, a = i * Math.PI / 4; x.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } x.fill(); }),
+  sprout: canvasTex(64, 64, x => { x.fillStyle = '#6cc35a'; x.beginPath(); x.ellipse(22, 30, 14, 9, -0.5, 0, 7); x.fill(); x.beginPath(); x.ellipse(42, 30, 14, 9, 0.5, 0, 7); x.fill(); x.fillStyle = '#4c9a44'; x.fillRect(30, 32, 4, 20); }),
+  beam: canvasTex(32, 128, x => { const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.75, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 128); const h = x.createLinearGradient(0, 0, 32, 0); h.addColorStop(0, 'rgba(0,0,0,1)'); h.addColorStop(.5, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = h; x.fillRect(0, 0, 32, 128); }),
+};
+const POOL = [];
+for (let i = 0; i < 90; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: [TEX.halo, TEX.heart, TEX.star, TEX.sprout][i % 4], transparent: true, depthWrite: false })); s.visible = false; s.userData = { v: new THREE.Vector3(), life: 0, max: 1, size: 1, drift: 0 }; scene.add(s); POOL.push(s); }
+let poolI = 0;
+function fx(tex, pos, { n = 8, spread = 1, vy = 2, vx = 0, life = 1.6, size = 0.5, color = 0xffffff, drift = 0 } = {}) {
+  for (let i = 0; i < n; i++) {
+    const s = POOL[poolI = (poolI + 1) % POOL.length];
+    s.material.map = tex; s.material.color.set(color); s.material.opacity = 1;
+    s.position.set(pos.x + (Math.random() - .5) * spread, pos.y + Math.random() * spread * 0.4, pos.z + (Math.random() - .5) * spread);
+    const u = s.userData; u.v.set((Math.random() - .5) * 1.2 + vx, vy * (0.6 + Math.random() * 0.7), (Math.random() - .5) * 1.2); u.life = u.max = life * (0.8 + Math.random() * 0.4); u.size = size * (0.6 + Math.random() * 0.6); u.drift = drift; s.visible = true;
+  }
+}
+function updateFX(dt) { for (const s of POOL) { if (!s.visible) continue; const u = s.userData; u.life -= dt; if (u.life <= 0) { s.visible = false; continue; } s.position.addScaledVector(u.v, dt); u.v.x += u.drift * dt; const k = u.life / u.max; s.material.opacity = Math.min(1, k * 1.6); s.scale.setScalar(u.size * (0.7 + 0.3 * Math.sin((1 - k) * 3))); } }
+
+/* ============ Soondy (master sheet) & friends ============ */
+const BEAN = (() => { const pts = [[0.001, 0.1], [0.4, 0.11], [0.57, 0.2], [0.65, 0.42], [0.67, 0.78], [0.655, 1.12], [0.625, 1.42], [0.6, 1.68], [0.54, 1.92], [0.4, 2.07], [0.2, 2.15], [0.001, 2.17]].map(p => new THREE.Vector2(p[0], p[1])); return new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(48), 64); })();
+// arms curve down and around the belly so the paws meet in front, as on the sheet
+const ARM = [-1, 1].map(s => new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(s * 0.2, -0.3, 0.36), new THREE.Vector3(-s * 0.36, -0.5, 0.5)), 18, 0.165, 16));
+const CAP_ARM = new THREE.CapsuleGeometry(0.15, 0.3, 10, 20), CAP_LEG = new THREE.CapsuleGeometry(0.2, 0.1, 10, 20), PAD = new THREE.CircleGeometry(0.13, 24);
+function makeBear(o = {}) {
+  if (o.glb && GLB) {
+    const g = new THREE.Group(), rig = new THREE.Group(); g.add(rig);
+    const m = GLB.clone(); const k = 2.1 / 1.9; m.scale.setScalar(k); m.position.y = 0.951 * k; rig.add(m);
+    const d = () => new THREE.Object3D(); g.scale.setScalar(o.scale || 1);
+    return { group: g, rig, arms: [d(), d()], legs: [d(), d()], eyes: [d(), d()], glb: true, phase: R() * 6, wave: 0, waveK: 0, jy: 0, jv: 0, squash: 0, blink: 9, blinkT: 0 };
+  }
+  const fur = velvet(o.color ?? 0xf6e3c8), peach = velvet(o.belly ?? 0xf6d5bb);
+  const blush = M(o.blush ?? 0xf3ae96, { roughness: 0.9, transparent: true, opacity: 0.9 }), ink = M(0x18181b, { roughness: 0.18, metalness: 0.05 });
+  const g = new THREE.Group(), rig = new THREE.Group(); g.add(rig);
+  const body = new THREE.Mesh(BEAN, fur); body.scale.set(1, 1, 0.86); body.castShadow = true; body.receiveShadow = true; rig.add(body);
+  const eyes = [];
+  for (const s of [-1, 1]) {
+    eyes.push(blob(rig, ink, s * 0.19, 1.72, 0.478, 0.045, 0.05, 0.035));
+    const ck = blob(rig, blush, s * 0.335, 1.56, 0.438, 0.1, 0.078, 0.025); ck.rotation.y = s * 0.62; ck.castShadow = false;
+    if (o.ears === 'pointy') { const e = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.42, 20), fur); e.position.set(s * 0.3, 2.12, 0); e.rotation.z = -s * 0.35; e.castShadow = true; rig.add(e); }
+    else if (o.ears === 'long') { blob(rig, fur, s * 0.17, 2.45, -0.02, 0.11, 0.4, 0.08); blob(rig, peach, s * 0.17, 2.45, 0.04, 0.055, 0.28, 0.03); }
+    else if (o.ears !== 'none') blob(rig, fur, s * 0.37, 2.02, -0.01, 0.155, 0.145, 0.105);
+  }
+  blob(rig, ink, 0, 1.6, 0.54, 0.105, 0.072, 0.075);
+  blob(rig, M(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.4, roughness: 0.2 }), -0.035, 1.625, 0.6, 0.025, 0.014, 0.01);
+  blob(rig, peach, 0, 0.86, 0.555, 0.3, 0.4, 0.05).castShadow = false;
+  const arms = [];
+  [-1, 1].forEach((s, i) => {
+    const pivot = new THREE.Group(); pivot.position.set(s * 0.6, 1.3, 0.03); pivot.rotation.z = s * 0.3; pivot.userData.bz = s * 0.3; rig.add(pivot);
+    const a = new THREE.Mesh(CAP_ARM, fur); a.position.y = -0.26; a.castShadow = true; pivot.add(a);
+    arms.push(pivot);
+  });
+  const legs = [];
+  for (const s of [-1, 1]) {
+    const L = new THREE.Group(); L.position.set(s * 0.26, 0.25, 0.04); rig.add(L);
+    const lm = new THREE.Mesh(CAP_LEG, fur); lm.castShadow = true; L.add(lm);
+    const pad = new THREE.Mesh(PAD, peach); pad.rotation.x = Math.PI / 2; pad.position.y = -0.252; pad.scale.set(1, 1.15, 1); L.add(pad);
+    legs.push(L);
+  }
+  blob(rig, fur, 0, 0.52, -0.58, 0.115);
+  g.scale.setScalar(o.scale || 1);
+  return { group: g, rig, arms, legs, eyes, phase: R() * 6, wave: 0, waveK: 0, jy: 0, jv: 0, squash: 0, blink: 1 + R() * 3, blinkT: 0 };
+}
+function animChar(c, amt, dt, t) {
+  c.phase += dt * (2 + amt * 9);
+  const s = Math.sin(c.phase), cs = Math.cos(c.phase);
+  c.legs[0].position.z = 0.04 + s * 0.14 * amt; c.legs[1].position.z = 0.04 - s * 0.14 * amt;
+  c.legs[0].position.y = 0.25 + Math.max(0, s) * 0.07 * amt; c.legs[1].position.y = 0.25 + Math.max(0, -s) * 0.07 * amt;
+  // wave: right arm lifts and wiggles, eased in and out
+  c.wave = Math.max(0, c.wave - dt); c.waveK = lerp(c.waveK, c.wave > 0 ? 1 : 0, 1 - Math.exp(-10 * dt));
+  c.arms[0].rotation.x = -s * 0.5 * amt; c.arms[1].rotation.x = s * 0.5 * amt * (1 - c.waveK) - c.waveK * 0.3;
+  c.arms[1].rotation.z = (c.arms[1].userData.bz || 0) + c.waveK * (2.0 + Math.sin(t * 13) * 0.32);
+  // jump with squash & stretch
+  if (c.jy > 0 || c.jv > 0) { c.jv -= 24 * dt; c.jy += c.jv * dt; if (c.jy <= 0) { c.jy = 0; c.jv = 0; c.squash = 1; } }
+  c.squash = Math.max(0, c.squash - dt * 5);
+  const st = c.jy > 0 ? clamp(c.jv * 0.012, -0.08, 0.1) : -0.2 * c.squash;
+  c.rig.rotation.z = s * (c.glb ? 0.11 : 0.07) * amt + (c.glb ? c.waveK * Math.sin(t * 11) * 0.14 : 0); if (c.glb) { c.rig.rotation.x = 0.07 * amt; c.rig.rotation.y = c.waveK * Math.sin(t * 5.5) * 0.25; }
+  c.rig.position.y = Math.abs(cs) * 0.07 * amt + Math.sin(t * 2.2 + c.phase * 0.1) * 0.012 * (1 - amt) + c.jy;
+  c.rig.scale.set(1 - st * 0.5, 1 + st + Math.sin(t * 2.2) * 0.008 * (1 - amt), 1 - st * 0.5);
+  // blink
+  c.blink -= dt; if (c.blink < 0) { c.blink = 2.2 + Math.random() * 3.2; c.blinkT = 0.13; }
+  c.blinkT -= dt; const ey = c.blinkT > 0 ? 0.008 : 0.05; c.eyes[0].scale.y = c.eyes[1].scale.y = ey;
+}
+const doWave = c => { c.wave = 1.5; };
+const doJump = c => { if (c.jy <= 0) c.jv = 7.6; };
+function addGlasses(c, y = 1.73, z = 0.5) { const m = M(0x2b2b30, { roughness: 0.3 }); for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.016, 10, 28), m); r.position.set(s * 0.19, y, z + 0.02); c.rig.add(r); } const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.018, 0.02), m); b.position.set(0, y + 0.01, z + 0.05); c.rig.add(b); }
+function addScarf(c, color) { const m = velvet(color); const t = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.1, 14, 48), m); t.rotation.x = Math.PI / 2; t.scale.set(1, 0.86, 1); t.position.y = 1.4; t.castShadow = true; c.rig.add(t); const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.3, 6, 12), m); tail.position.set(0.42, 1.18, 0.42); tail.rotation.set(0.2, 0, 0.25); tail.castShadow = true; c.rig.add(tail); return [t, tail]; }
+function addBag(c) { const g = new THREE.Group(); const m = M(0xc99f68, { roughness: 0.7 }); mesh(new THREE.BoxGeometry(0.5, 0.56, 0.24), m, 0, 0.95, -0.62, g); mesh(new THREE.BoxGeometry(0.52, 0.16, 0.27), M(0xa8804e), 0, 1.17, -0.62, g); blob(g, M(0x4caf6e), 0, 0.92, -0.75, 0.08, 0.11, 0.02); c.rig.add(g); return [g]; }
+function addHat(c) { const m = M(0xe5c26d, { roughness: 0.9 }); mesh(new THREE.CylinderGeometry(0.72, 0.75, 0.05, 32), m, 0, 2.08, 0, c.rig); mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.3, 24), m, 0, 2.24, 0, c.rig); mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.08, 24), M(0x4caf6e), 0, 2.13, 0, c.rig); }
+function addMask(c) { const k = M(0x222226, { roughness: 0.4 }); const band = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.035, 8, 40), k); band.rotation.x = Math.PI / 2; band.scale.set(1, 0.86, 1); band.position.y = 1.95; c.rig.add(band); blob(c.rig, M(0xa8e4f0, { roughness: 0.08, metalness: 0.2 }), 0, 1.97, 0.4, 0.28, 0.13, 0.08); }
+function addLeafHat(c) { blob(c.rig, M(0x4caf6e), 0.05, 2.18, 0, 0.32, 0.06, 0.42).rotation.z = 0.25; }
+function addMane(c) { blob(c.rig, M(0x5a3a26), 0, 1.9, -0.42, 0.13, 0.4, 0.2); }
+
+/* ============ foliage: layered canopies, real leaf shapes, soft wind ============ */
+const WIND = { value: 0 };
+function foliage(amp, off, o = {}) {
+  const m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 0.9 }, o));
+  m.onBeforeCompile = sh => { sh.uniforms.uT = WIND; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    #ifdef USE_INSTANCING
+      float wph = instanceMatrix[3].x * 0.35 + instanceMatrix[3].z * 0.27;
+    #else
+      float wph = 0.0;
+    #endif
+    float wsw = max(position.y + ${off.toFixed(2)}, 0.0) * ${amp.toFixed(3)};
+    transformed.x += sin(uT * 1.6 + wph) * wsw; transformed.z += cos(uT * 1.3 + wph * 1.3) * wsw * 0.6;`); };
+  m.customProgramCacheKey = () => 'fol' + amp + '_' + off; return m;
+}
+function shade(g, lo, hi) { g.computeBoundingBox(); const p = g.attributes.position, y0 = g.boundingBox.min.y, y1 = g.boundingBox.max.y, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const t = (p.getY(i) - y0) / (y1 - y0), k = lerp(lo, hi, Math.pow(t, 0.8)) + (vnoise(p.getX(i) * 5, p.getZ(i) * 5 + p.getY(i) * 3) - 0.5) * 0.12; c[i * 3] = k * 0.96; c[i * 3 + 1] = k; c[i * 3 + 2] = k * 0.9; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; }
+const flat = g => g.index ? g.toNonIndexed() : g;
+function canopyGeo(seed) { // several noise-shaped lobes → a billowy crown instead of one ball
+  const parts = [[0, 0, 0, 1, 2], [0.62, -0.18, 0.3, 0.68, 1], [-0.58, -0.12, 0.28, 0.72, 1], [0.1, -0.22, -0.62, 0.66, 1], [-0.25, 0.42, -0.05, 0.6, 1], [0.38, 0.3, -0.2, 0.5, 1]].map(([x, y, z, r, d]) => { const g = new THREE.IcosahedronGeometry(r, d), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), k = 1 + (fbm(X * 2.1 + x * 7 + seed, Z * 2.1 + Y * 1.7 + z * 5) - 0.5) * 0.45; p.setXYZ(i, X * k + x, Y * k * 0.82 + y, Z * k + z); } return g; });
+  const g = mergeGeometries(parts); g.scale(0.74, 0.74, 0.74); return shade(g, 0.58, 1.12);
+}
+function coniferGeo() { const parts = [[0.95, 1.3, -0.65], [0.72, 1.15, 0.05], [0.48, 1.0, 0.8]].map(([r, h, y]) => { const g = flat(new THREE.ConeGeometry(r, h, 9)); g.translate(0, y, 0); return g; }); return shade(mergeGeometries(parts), 0.62, 1.1); }
+function centellaGeo() { // a rosette of round, notched centella leaves on thin stems
+  const parts = [], n = 7;
+  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + R(), rad = k === 0 ? 0 : 0.13 + R() * 0.2, h = k === 0 ? 0.3 : 0.12 + R() * 0.16, lr = 0.11 + R() * 0.06;
+    const leaf = flat(new THREE.CircleGeometry(lr, 10, 0.3, Math.PI * 2 - 0.6)); leaf.rotateX(-Math.PI / 2 + (k === 0 ? 0 : 0.35)); leaf.rotateY(-a + Math.PI / 2); leaf.translate(Math.cos(a) * rad, h, Math.sin(a) * rad); parts.push(leaf);
+    const stem = flat(new THREE.CylinderGeometry(0.008, 0.012, h, 4)); stem.translate(Math.cos(a) * rad, h / 2, Math.sin(a) * rad); parts.push(stem); }
+  return shade(mergeGeometries(parts), 0.5, 1.12);
+}
+function blossomGeo() { const parts = []; for (let k = 0; k < 6; k++) { const g = flat(new THREE.OctahedronGeometry(0.3 + R() * 0.14, 0)); g.rotateY(R() * 3); g.translate((R() - 0.5) * 1.0, (R() - 0.3) * 0.9, (R() - 0.5) * 1.0); parts.push(g); } return shade(mergeGeometries(parts), 0.9, 1.1); }
+const CANOPY = [canopyGeo(1.3), canopyGeo(7.7)], FOL = foliage(0.03, 0.3), FOLG = foliage(0.03, 0.3, { color: 0x6ab86d });
+
+function winBox(g, x, y, z, ry, w = 1, h = 1.1) { const o = new THREE.Group(); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); mesh(new THREE.BoxGeometry(w + 0.2, h + 0.2, 0.1), M(0xffffff, { roughness: 0.4 }), 0, 0, 0, o); mesh(new THREE.BoxGeometry(w, h, 0.14), M(0xd9f3ff, { emissive: 0xbfe8ff, emissiveIntensity: 0.4, roughness: 0.1 }), 0, 0, 0, o).castShadow = false; mesh(new THREE.BoxGeometry(0.05, h, 0.16), M(0xffffff), 0, 0, 0, o); mesh(new THREE.BoxGeometry(w + 0.36, 0.08, 0.3), M(0xffffff), 0, -h / 2 - 0.12, 0.08, o); }
+
+/* ============ signs ============ */
+const SIGNS = [];
+function makeSign(title, sub, { w = 3.4, h = 1.5, accent = '#2f6b4f', post = 1.2 } = {}) {
+  const tex = canvasTex(512, 224, (x, W, H) => { x.fillStyle = '#fffdf6'; rr(x, 0, 0, W, H, 36); x.fill(); x.lineWidth = 10; x.strokeStyle = accent; rr(x, 9, 9, W - 18, H - 18, 30); x.stroke(); x.fillStyle = accent; x.textAlign = 'center'; x.textBaseline = 'middle'; const tt = LL(title); x.font = '60px Jua'; const tw = x.measureText(tt).width; if (tw > W - 50) x.font = Math.floor(60 * (W - 50) / tw) + 'px Jua'; x.fillText(tt, W / 2, sub ? H * 0.4 : H / 2); if (sub) { const st = L(sub); x.fillStyle = '#5d6b63'; x.font = '30px "Gowun Dodum"'; const sw = x.measureText(st).width; if (sw > W - 50) x.font = Math.floor(30 * (W - 50) / sw) + 'px "Gowun Dodum"'; x.fillText(st, W / 2, H * 0.74); } }, true);
+  const g = new THREE.Group(); const wood = M(0x9c7350);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.12), [wood, wood, wood, wood, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), wood]);
+  board.position.y = post + h / 2; board.castShadow = true; g.add(board);
+  for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(0.07, 0.08, post + h * 0.6, 10), wood, s * (w / 2 - 0.3), (post + h * 0.6) / 2, -0.08, g);
+  g.userData.sign = { title, w, h, cy: post + h / 2 }; SIGNS.push(g);
+  return g;
+}
+function labelSprite(title, sub) { const t = canvasTex(512, 160, (x, W, H) => { x.fillStyle = 'rgba(255,253,246,.96)'; rr(x, 4, 4, W - 8, H - 8, 40); x.fill(); x.fillStyle = '#2f6b4f'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '62px Jua'; x.fillText(L(title), W / 2, 62); x.fillStyle = '#5d6b63'; x.font = '28px "Gowun Dodum"'; x.fillText(L(sub), W / 2, 120); }, true); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(2.0, 0.625, 1); return s; }
+
+/* ============ colliders / interactables ============ */
+const COLL = [[], []], RECTS = [[], []], INTER = [];
+const coll = (x, z, r, inn = 0) => COLL[inn].push({ x, z, r });
+const rect = (x0, x1, z0, z1, inn = 0) => RECTS[inn].push({ x0, x1, z0, z1 });
+function infoBoard(x, z, look, title, html) { place(makeSign('📖 ' + title, '더 알아보기', { w: 2.6, h: 1.15, post: 0.9, accent: '#b07a2a' }), x, z, faceTo(x, z, look[0], look[1])); INTER.push({ x: x + Math.sin(faceTo(x, z, look[0], look[1])) * 1.4, z: z + Math.cos(faceTo(x, z, look[0], look[1])) * 1.4, r: 2.2, label: '📖 ' + title, fn: () => openModal(`<h2>${L(title)}</h2>${L(html)}`) }); coll(x, z, 0.6); }
+
+/* ============ ARCTIC (x ≈ -130) ============ */
+const AX = -130;
+(function arctic() {
+  const ig = new THREE.Group(); const snowM = M(0xf4fbff, { roughness: 0.5 });
+  mesh(new THREE.SphereGeometry(2.4, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), snowM, 0, 0, 0, ig);
+  mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.8, 20, 1, false, -Math.PI / 2, Math.PI), snowM, 0, 0, 2.3, ig).rotation.x = -Math.PI / 2;
+  mesh(new THREE.CircleGeometry(0.75, 20, 0, Math.PI), M(0x2a4a6a), 0, 0, 3.21, ig);
+  for (const f of [0.3, 0.68, 1.05]) mesh(new THREE.TorusGeometry(2.41 * Math.cos(f), 0.03, 6, 48), M(0xc4dceb), 0, 2.4 * Math.sin(f), 0, ig).rotation.x = Math.PI / 2;
+  mesh(new THREE.TorusGeometry(0.97, 0.07, 8, 24, Math.PI), M(0xdcecf5), 0, 0, 3.2, ig);
+  mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 8), M(0x8a96a3), 0, 3.1, 0, ig); mesh(new THREE.BoxGeometry(0.8, 0.45, 0.03), M(0x7fd3bd), 0.42, 3.62, 0, ig);
+  for (const x of [-1.5, 1.5]) { mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.3, 8), M(0x9c7350), x, 0.65, 3.5, ig); blob(ig, M(0xfff3c4, { emissive: 0xffe39a, emissiveIntensity: 1.5 }), x, 1.45, 3.5, 0.2).castShadow = false; }
+  place(ig, AX - 7, -6, faceTo(AX - 7, -6, AX + 2, 4)); coll(AX - 7, -6, 2.8);
+  place(makeSign('순수 여권 발급소', '⓪ 출국 게이트'), AX - 3.2, -8.5, faceTo(AX - 3, -8, AX + 2, 4));
+  const st = new THREE.Group();
+  mesh(new THREE.BoxGeometry(13, 0.5, 2.6), M(0xdfe8ee), 0, 0.25, -3.3, st); for (const x of [5.5]) { mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 8), M(0x8a96a3), x, 1.7, -4.2, st); blob(st, M(0xfff3c4, { emissive: 0xffe39a, emissiveIntensity: 1.4 }), x, 3.0, -4.2, 0.22).castShadow = false; }
+  place(st, AX + 12, 8, 0); rect(AX + 4.6, AX + 20.8, 6.3, 9.7);
+  place(makeSign('오로라 열차', '🚂 우도행 · 탑승하기'), AX + 6.5, 4.4, faceTo(AX + 6.5, 4.4, AX + 2, 4));
+  INTER.push({ x: AX + 9, z: 5.2, r: 3.6, label: '🚂 우도행 열차', fn: () => travel('harbor') });
+  infoBoard(AX - 4, 5.5, [AX + 2, 2], '순디와 북극곰 살리기', 'B_ARCTIC');
+  const bergs = [];
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + R() * 0.3, r = 27 + R() * 14, s = 1.6 + R() * 4.2; bergs.push({ x: AX + Math.cos(a) * r, y: -0.6 + s * 0.3, z: Math.sin(a) * r * 1.1, sx: s, sy: s * (0.7 + R() * 0.8), sz: s * (0.8 + R() * 0.4), ry: R() * 6 }); }
+  window.__bergs = inst(new THREE.IcosahedronGeometry(1, 1), M(0xeaf7ff, { roughness: 0.25, emissive: 0x9fd4ff, emissiveIntensity: 0.12, flatShading: true }), bergs); window.__bergList = bergs;
+  const floes = []; for (let i = 0; i < 26; i++) { const a = R() * 6.28, r = 23 + R() * 12; floes.push({ x: AX + Math.cos(a) * r, y: 0.05, z: Math.sin(a) * r, sx: 0.8 + R() * 1.8, sy: 0.12, sz: 0.6 + R() * 1.4, ry: R() * 6 }); }
+  inst(new THREE.CylinderGeometry(1, 1, 1, 9), M(0xf4fbff, { roughness: 0.4 }), floes, false);
+  const mounds = []; for (let i = 0; i < 22; i++) { const a = R() * 6.28, r = 6 + R() * 13; const x = AX + Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x - AX - 12, z - 8) < 7 || Math.hypot(x - AX + 7, z + 6) < 4 || Math.hypot(x - AX, z - 2) < 6) continue; const s = 0.6 + R() * 1.4; mounds.push({ x, y: terrainH(x, z) - 0.2, z, sx: s * 1.4, sy: s * 0.6, sz: s }); }
+  inst(SPH, M(0xf7fbfe, { roughness: 0.6 }), mounds);
+})();
+const auroraMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, uniforms: { uTime: { value: 0 }, uA: { value: 0.3 } },
+  vertexShader: `varying vec2 vUv; uniform float uTime; void main(){ vUv=uv; vec3 p=position; p.z+=sin(p.x*0.07+uTime*0.35)*5.0; p.y+=sin(p.x*0.045+uTime*0.25)*1.8; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);} `,
+  fragmentShader: `varying vec2 vUv; uniform float uTime,uA; void main(){ float band=smoothstep(0.0,0.3,vUv.y)*(1.0-smoothstep(0.3,1.0,vUv.y)); float rays=0.55+0.45*sin(vUv.x*70.0+uTime*1.3+sin(vUv.x*11.0+uTime*0.4)*3.0); vec3 c=mix(vec3(0.15,1.0,0.6),vec3(0.6,0.4,1.0),smoothstep(0.2,1.0,vUv.y)); float edge=smoothstep(0.0,0.12,vUv.x)*smoothstep(1.0,0.88,vUv.x); gl_FragColor=vec4(c*band*rays*edge*uA,1.0);} `
+});
+for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(100, 18, 100, 1), auroraMat); m.position.set(AX - 4 + i * 8, 30 + i * 4, -36 + i * 6); m.rotation.y = 0.15 * (i - 1); scene.add(m); }
+const snowGeo = new THREE.BufferGeometry(); const SN = 900; const snowPos = new Float32Array(SN * 3);
+for (let i = 0; i < SN; i++) { snowPos[i * 3] = AX - 28 + Math.random() * 56; snowPos[i * 3 + 1] = Math.random() * 30; snowPos[i * 3 + 2] = -30 + Math.random() * 60; }
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: 0.28, map: TEX.halo, transparent: true, depthWrite: false, color: 0xffffff })); scene.add(snow);
+
+/* ============ Aurora Express: a bear-faced train that really crosses the sea ============ */
+const TR_A = new THREE.Vector3(AX + 16, 0, 8), TR_B = new THREE.Vector3(-49, 0, 2.5), TR_D = new THREE.Vector3().subVectors(TR_B, TR_A).normalize();
+const TR_Y = terrainH(AX + 12, 8) + 0.12, TR_SC = 1.35, TR_ROT = Math.atan2(-TR_D.z, TR_D.x);
+const TRAIN = new THREE.Group(); scene.add(TRAIN);
+function placeTrain(u, rev) { TRAIN.position.set(lerp(TR_A.x, TR_B.x, u), TR_Y, lerp(TR_A.z, TR_B.z, u)); TRAIN.rotation.y = TR_ROT + (rev ? Math.PI : 0); }
+(function train() {
+  const T = new THREE.Group(); T.scale.setScalar(TR_SC); TRAIN.add(T);
+  const cream = M(0xfff4e2, { roughness: 0.5, emissive: 0xfff4e2, emissiveIntensity: 0.3 }), mint = M(0x7fd3bd, { roughness: 0.45 }), dark = M(0x2c3a3a, { roughness: 0.6 }), white = M(0xffffff, { roughness: 0.35 }), glow = M(0xfff3c4, { emissive: 0xffe39a, emissiveIntensity: 1.2 }), ink = M(0x18181b, { roughness: 0.2 }), wood = M(0xb0855a);
+  mesh(new THREE.CapsuleGeometry(1.2, 4.4, 12, 32), cream, 0, 1.78, 0, T).rotation.z = Math.PI / 2;
+  mesh(new THREE.BoxGeometry(5.8, 0.55, 2.2), mint, -0.3, 0.74, 0, T); mesh(new THREE.BoxGeometry(5.0, 0.16, 2.44), mint, -0.2, 1.22, 0, T);
+  mesh(new THREE.BoxGeometry(4.6, 0.14, 1.5), white, -0.3, 3.0, 0, T); mesh(new THREE.BoxGeometry(4.2, 0.1, 1.1), mint, -0.3, 3.1, 0, T);
+  for (let i = 0; i < 4; i++) for (const z of [-1, 1]) { mesh(new THREE.BoxGeometry(0.96, 0.8, 0.08), white, -2.0 + i * 1.15, 2.05, z * 1.15, T); mesh(new THREE.BoxGeometry(0.8, 0.64, 0.12), glow, -2.0 + i * 1.15, 2.05, z * 1.16, T).castShadow = false; }
+  // Soondy's face on the nose
+  const C = new THREE.Vector3(2.2, 1.78, 0), on = (x, y, z) => new THREE.Vector3(x, y, z).normalize().multiplyScalar(1.2).add(C);
+  for (const sg of [-1, 1]) { const e = on(0.86, 0.3, sg * 0.38); blob(T, ink, e.x, e.y, e.z, 0.1); const b = on(0.78, -0.08, sg * 0.62); const bl = blob(T, M(0xf3ae96, { roughness: 0.9 }), b.x, b.y, b.z, 0.06, 0.16, 0.2); bl.rotation.y = -sg * 0.65; bl.castShadow = false; blob(T, cream, 1.5, 3.02, sg * 0.72, 0.36); }
+  const nz = on(1, 0.04, 0); blob(T, ink, nz.x, nz.y, nz.z, 0.1, 0.13, 0.2); blob(T, glow, 3.2, 1.0, 0, 0.16).castShadow = false;
+  const wheel = (x, z) => { mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.2, 24), dark, x, 0.46, z, T).rotation.x = Math.PI / 2; mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.24, 16), mint, x, 0.46, z, T).rotation.x = Math.PI / 2; };
+  for (const x of [-2.3, -1.0, 0.6, 1.9, -7.4, -4.8]) for (const z of [-0.95, 0.95]) wheel(x, z);
+  mesh(new THREE.BoxGeometry(1.0, 0.14, 0.3), dark, -3.7, 0.8, 0, T);
+  // open observation car
+  mesh(new THREE.BoxGeometry(4.3, 0.3, 2.2), mint, -6.1, 0.74, 0, T);
+  for (const z of [-1.04, 1.04]) { mesh(new THREE.BoxGeometry(4.3, 0.66, 0.12), cream, -6.1, 1.2, z, T); mesh(new THREE.BoxGeometry(4.4, 0.08, 0.2), white, -6.1, 1.57, z, T); }
+  for (const x of [-8.2, -4.0]) mesh(new THREE.BoxGeometry(0.12, 0.66, 2.2), cream, x, 1.2, 0, T);
+  mesh(new THREE.BoxGeometry(0.5, 0.3, 1.7), wood, -7.7, 1.03, 0, T);
+  for (const z of [-1, 1]) { mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 8), white, -8.15, 2.0, z, T); blob(T, glow, -8.15, 2.9, z, 0.17).castShadow = false; }
+  const fl = mesh(new THREE.BoxGeometry(0.7, 0.42, 0.03), mint, -0.9, 3.75, 0, T); mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 6), white, -1.25, 3.55, 0, T); fl.castShadow = false;
+  placeTrain(0, false);
+  // trestle track across the sea
+  const len = TR_A.distanceTo(TR_B) + 28, g = new THREE.Group(); g.position.set((TR_A.x + TR_B.x) / 2 - TR_D.x * 5, TR_Y, (TR_A.z + TR_B.z) / 2 - TR_D.z * 5); g.rotation.y = TR_ROT; scene.add(g);
+  const steel = M(0x8a96a3, { metalness: 0.6, roughness: 0.4 });
+  for (const z of [-1.28, 1.28]) mesh(new THREE.BoxGeometry(len, 0.1, 0.12), steel, 0, 0.0, z, g);
+  mesh(new THREE.BoxGeometry(len, 0.14, 3.3), M(0xa07850, { roughness: 0.9 }), 0, -0.14, 0, g);
+  const nP = Math.floor(len / 7), py = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.26, 5, 8), M(0x7a5a3c), nP * 2);
+  for (let i = 0; i < nP; i++) for (const k of [0, 1]) { dummy.position.set(-len / 2 + 3 + i * 7, -2.7, k ? 1.2 : -1.2); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); py.setMatrixAt(i * 2 + k, dummy.matrix); }
+  py.castShadow = true; g.add(py);
+})();
+
+/* ============ UDO: harbor ============ */
+const basalt = M(0x47474d, { roughness: 1, flatShading: true });
+(function harbor() {
+  mesh(new THREE.BoxGeometry(13, 0.25, 2.2), M(0xa07850), -54, 0.62, 8);
+  for (const x of [-49, -52, -55, -58]) for (const z of [7, 9]) mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.6, 8), M(0x7a5a3c), x, -0.6, z);
+  mesh(new THREE.BoxGeometry(9, 1.0, 1.6), M(0x6b6f76, { roughness: 1 }), -55, 0.3, 15.5);
+  const lh = new THREE.Group(); const red = M(0xd9443b, { roughness: 0.5 }), wh = M(0xf6f3ee, { roughness: 0.5 });
+  for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(0.62 - i * 0.06, 0.68 - i * 0.06, 1.3, 24), i % 2 ? wh : red, 0, 0.65 + i * 1.3, 0, lh);
+  mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.7, 16), M(0xfff4c2, { emissive: 0xffe08a, emissiveIntensity: 1.4 }), 0, 5.55, 0, lh);
+  mesh(new THREE.ConeGeometry(0.62, 0.7, 16), red, 0, 6.25, 0, lh);
+  lh.position.set(-59.6, 0.8, 15.5); scene.add(lh);
+  window.__boats = [];
+  for (const [x, z, c] of [[-52, 4.2, 0x2f7dc4], [-56, 11.5, 0x3aa69a]]) { const b = new THREE.Group(); mesh(new THREE.BoxGeometry(2.8, 0.55, 1.1), M(0xffffff, { roughness: 0.5 }), 0, 0, 0, b); mesh(new THREE.BoxGeometry(2.82, 0.14, 1.12), M(c), 0, 0.12, 0, b); mesh(new THREE.BoxGeometry(0.9, 0.6, 0.8), M(0xf2efe8), -0.6, 0.55, 0, b); b.position.set(x, 0.2, z); scene.add(b); window.__boats.push(b); }
+  for (const [x, z] of [[-51, 12.6], [-52.4, 13.5], [-50, 13.9]]) blob(scene, M(0xff7a2f, { roughness: 0.5 }), x, 0.15, z, 0.32);
+  const k = new THREE.Group();
+  mesh(new THREE.BoxGeometry(1.8, 2.1, 1.4), M(0x3aa69a, { roughness: 0.5 }), 0, 1.05, 0, k);
+  mesh(new THREE.BoxGeometry(2.3, 0.2, 1.9), M(0xffffff), 0, 2.2, 0, k);
+  mesh(new THREE.BoxGeometry(1.2, 0.6, 0.05), M(0xfff3c4, { emissive: 0xffe39a, emissiveIntensity: 1 }), 0, 1.4, 0.71, k);
+  for (let i = 0; i < 5; i++) mesh(new THREE.BoxGeometry(0.44, 0.06, 0.8), M(i % 2 ? 0xffffff : 0x7fd3bd), -0.88 + i * 0.44, 2.0, 1.05, k).rotation.x = 0.35;
+  mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 24), M(0xffffff), 0, 2.75, 0.3, k).rotation.x = Math.PI / 2; mesh(new THREE.BoxGeometry(0.03, 0.2, 0.02), M(0x2c3a3a), 0, 2.82, 0.34, k);
+  mesh(new THREE.BoxGeometry(1.5, 0.08, 0.35), M(0xb0855a), 0, 0.95, 0.85, k);
+  place(k, -38, 0.5, faceTo(-38, 0.5, -41, 9)); coll(-38, 0.5, 1.3);
+  INTER.push({ x: -38.6, z: 2.3, r: 3, label: '🚂 북극행 열차', fn: () => travel('arctic') }); INTER[INTER.length - 1].x = -47; INTER[INTER.length - 1].z = 6; INTER[INTER.length - 1].r = 3.6;
+  place(makeSign('우도 항구', '② 혼저 옵서예'), -40.5, 13.6, faceTo(-40.5, 13.6, -41, 8));
+  // dol hareubang
+  for (const [x, z] of [[-36, 12.5], [-31, 8.5]]) { const d = new THREE.Group(); mesh(new THREE.CylinderGeometry(0.5, 0.58, 1.3, 16), basalt, 0, 0.65, 0, d); blob(d, basalt, 0, 1.6, 0, 0.5, 0.52, 0.5); mesh(new THREE.CylinderGeometry(0.42, 0.56, 0.3, 16), basalt, 0, 2.15, 0, d); blob(d, basalt, 0, 1.55, 0.46, 0.12, 0.16, 0.1); for (const s of [-1, 1]) blob(d, basalt, s * 0.2, 1.72, 0.42, 0.1, 0.07, 0.06); place(d, x, z, faceTo(x, z, -41, 8)); coll(x, z, 0.7); }
+  const rocks = [];
+  for (let k2 = 0; k2 < 3000 && rocks.length < 150; k2++) { const x = lerp(-62, 108, R()), z = lerp(-70, 70, R()); const h = terrainH(x, z); if (h < 0.05 || h > 0.75) continue; if (onDock(x, z) || Math.hypot(x + 44, z - 8) < 7) continue; const s = 0.35 + R() * 0.8; rocks.push({ x, y: h, z, sx: s, sy: s * 0.7, sz: s * 0.9, ry: R() * 6, rx: R() }); }
+  inst(new THREE.DodecahedronGeometry(1, 0), basalt, rocks);
+})();
+
+const VIEWS = [
+  { x: 48.5, z: -30.5, name: '우도봉 전망대', cap: '⛰️ 우도봉 정상 — 병풀밭과 유채꽃밭, 바다가 한눈에' },
+  { x: 72, z: 21, name: '해안 전망 데크', cap: '🌊 해안 전망 데크 — 에메랄드빛 우도 바다' },
+  { x: 18, z: 2, name: '바람의 오름', cap: '🌬️ 바람의 오름 — 섬 한가운데서 한 바퀴' },
+  { x: -9, z: -23, name: '유채꽃 포토존', cap: '🌼 유채꽃밭 — 노란 물결 속 순디' },
+];
+/* ============ UDO: centella farm ============ */
+(function farm() {
+  const ridges = [], plants = [], cx = (FARM.x0 + FARM.x1) / 2;
+  for (let z = FARM.z0 + 0.8; z <= FARM.z1 - 0.8; z += 0.95) {
+    ridges.push({ x: cx, y: 1.6, z });
+    for (let x = FARM.x0 + 0.8; x <= FARM.x1 - 0.8; x += 0.62) {
+      if (R() < 0.06) continue; const s = 0.75 + R() * 0.5;
+      plants.push({ x: x + (R() - .5) * 0.18, y: 1.75, z: z + (R() - .5) * 0.12, sx: s * 1.25, ry: R() * 6, c: pick([0x4fa34a, 0x5cb553, 0x62bb57, 0x4c9c4b, 0x6fc45d]) });
+
+    }
+  }
+  inst(new THREE.BoxGeometry(23, 0.32, 0.55), M(0x5e4330, { roughness: 1 }), ridges, false);
+  inst(centellaGeo(), foliage(0.1, 0, { side: THREE.DoubleSide, roughness: 0.7 }), plants, false);
+  const stones = []; const pushS = (x, z) => { for (let l = 0; l < 2; l++) { const s = 0.18 + R() * 0.08; stones.push({ c: pick([0x7b7c83, 0x6c6d74, 0x86878e, 0x74757c]), x: x + (R() - .5) * 0.1, y: terrainH(x, z) + 0.05 + l * 0.32, z: z + (R() - .5) * 0.1, sx: s, sy: s * 0.85, sz: s, rx: R() * 3, ry: R() * 3 }); } };
+  for (let x = FARM.x0 - 0.8; x <= FARM.x1 + 0.8; x += 0.5) { pushS(x, FARM.z0 - 0.8); if (x < 16.5 || x > 19.5) pushS(x, FARM.z1 + 0.8); }
+  for (let z = FARM.z0 - 0.8; z <= FARM.z1 + 0.8; z += 0.5) { pushS(FARM.x0 - 0.8, z); pushS(FARM.x1 + 0.8, z); }
+  // batdam lane on the way back to the harbour
+  // batdam: low basalt walls line the whole main route (gaps at stops, junctions and viewpoints)
+  const wallOK = (x, z) => terrainH(x, z) > 0.7 && pathDist(x, z) > 1.75 && !FLAT.some(f => Math.hypot(x - f[0], z - f[1]) < f[2] - 1.5) && !VIEWS.some(v => Math.hypot(x - v.x, z - v.z) < 4.5) && rectDist(x, z, FARM) > 1.6 && Math.hypot(x - 18, z + 31.5) > 4;
+  for (let i = 0; i < LOOP.length - 1; i++) { const p = LOOP[i], q = LOOP[i + 1], dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1, n = Math.max(1, Math.round(l / 0.55)); for (const sd of [-1, 1]) for (let k = 0; k < n; k++) { const f = k / n, x = p.x + dx * f - dz / l * 2.1 * sd, z = p.z + dz * f + dx / l * 2.1 * sd; if (wallOK(x, z)) pushS(x, z); } }
+  inst(new THREE.DodecahedronGeometry(1, 0), M(0xffffff, { roughness: 1, flatShading: true }), stones);
+  place(makeSign('믹순 병풀밭', '③ MIXSOON FARM · UDO'), 13, -31.2, faceTo(13, -31.2, 14, -24));
+  infoBoard(24.5, -31.6, [22, -26], '우도 병풀밭 이야기', 'B_FARM');
+  INTER.push({ x: 18, z: -35.5, r: 2.4, label: '🌱 잡초 뽑기 게임', fn: gameWeed });
+  const h = new THREE.Group();
+  mesh(new THREE.BoxGeometry(4, 1.8, 3), M(0x4b4a4e, { roughness: 1 }), 0, 0.9, 0, h);
+  mesh(new THREE.BoxGeometry(0.9, 1.3, 0.05), M(0x6b4a30), 0, 0.65, 1.51, h);
+  mesh(new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0xcdb47e, { roughness: 1 }), 0, 1.8, 0, h).scale.set(2.5, 1.1, 1.95);
+  for (const x of [-1.35, 1.35]) winBox(h, x, 1.05, 1.52, 0, 0.7, 0.7);
+  for (const zz of [-1.1, 0, 1.1]) { const k2 = Math.sqrt(1 - (zz / 1.95) ** 2), a = mesh(new THREE.TorusGeometry(1, 0.03, 6, 32, Math.PI), M(0x8a7448), 0, 1.8, zz, h); a.scale.set(2.52 * k2, 1.12 * k2, 1); }
+  for (const xx of [-1.3, 0, 1.3]) { const k2 = Math.sqrt(1 - (xx / 2.5) ** 2), a = mesh(new THREE.TorusGeometry(1, 0.03, 6, 32, Math.PI), M(0x8a7448), xx, 1.8, 0, h); a.rotation.y = Math.PI / 2; a.scale.set(1.97 * k2, 1.12 * k2, 1); }
+  for (const [x, sc] of [[2.6, 1], [3.2, 0.75], [2.9, 0.6]]) { const j = mesh(new THREE.SphereGeometry(0.42, 16, 12), M(0x5a3d2b, { roughness: 0.5 }), x, 0.4 * sc, 1.4 + (1 - sc) * 1.6, h); j.scale.set(sc, sc * 1.15, sc); }
+  mesh(new THREE.BoxGeometry(1.6, 0.14, 0.6), M(0x9c7350), -2.9, 0.4, 1.6, h);
+  place(h, 0, -42, faceTo(0, -42, 8, -32)); coll(0, -42, 2.7);
+})();
+
+/* ============ UDO: viewpoints, turbines ============ */
+const turbines = [];
+(function views() {
+  for (const v of VIEWS) {
+    const g = new THREE.Group(); const wood = M(0xb0855a);
+    mesh(new THREE.CylinderGeometry(1.7, 1.8, 0.2, 28), M(0xd9c4a0), 0, 0.1, 0, g);
+    mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.2, 10), M(0x8a96a3, { metalness: 0.6, roughness: 0.4 }), 0.9, 0.8, 0, g);
+    mesh(new THREE.CapsuleGeometry(0.14, 0.4, 6, 12), M(0x3aa69a, { roughness: 0.4 }), 0.9, 1.5, 0, g).rotation.x = Math.PI / 2;
+    mesh(new THREE.BoxGeometry(1.5, 0.14, 0.5), wood, -0.6, 0.55, 0.6, g);
+    place(g, v.x, v.z, R() * 6);
+    INTER.push({ x: v.x, z: v.z, r: 2.6, label: '🔭 경치 보기', fn: () => lookAround(L(v.cap)) });
+  }
+  // white lighthouse on Udo-bong
+  const lh = new THREE.Group(); const wh = M(0xfaf8f2, { roughness: 0.5 });
+  mesh(new THREE.CylinderGeometry(0.8, 1.1, 5.5, 28), wh, 0, 2.75, 0, lh); mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.15, 28), M(0xd9443b), 0, 5.55, 0, lh);
+  mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.9, 20), M(0xfff4c2, { emissive: 0xffe08a, emissiveIntensity: 1.4 }), 0, 6.1, 0, lh); mesh(new THREE.ConeGeometry(0.85, 0.8, 20), M(0xd9443b), 0, 6.95, 0, lh);
+  place(lh, 52.6, -34.2); coll(52.6, -34.2, 1.4);
+  place(makeSign('우도봉', '⛰️ 지그재그 길 끝 전망대', { w: 3, h: 1.3 }), 33, -21.4, faceTo(33, -21.4, 30, -27));
+  for (const [x, z] of [[9, 9], [27, -5], [34, 6]]) {
+    const t = new THREE.Group(); mesh(new THREE.CylinderGeometry(0.16, 0.34, 10, 14), M(0xffffff, { roughness: 0.4 }), 0, 5, 0, t);
+    const hub = new THREE.Group(); hub.position.set(0, 10, 0.45); t.add(hub); blob(hub, M(0xffffff, { roughness: 0.4 }), 0, 0, 0, 0.36);
+    for (let i = 0; i < 3; i++) { const b = new THREE.Group(); b.rotation.z = i * Math.PI * 2 / 3; mesh(new THREE.BoxGeometry(0.34, 4.2, 0.07), M(0xffffff, { roughness: 0.4 }), 0, 2.2, 0, b); hub.add(b); }
+    place(t, x, z, 0.6); coll(x, z, 0.6); turbines.push(hub);
+  }
+})();
+
+/* ============ UDO: low-temp extraction lab ============ */
+(function lab() {
+  const g = new THREE.Group();
+  mesh(new THREE.BoxGeometry(8, 4.2, 6), M(0xf7f7f2, { roughness: 0.6 }), 0, 2.1, 0, g);
+  mesh(new THREE.BoxGeometry(8.04, 0.35, 6.04), M(0x7fd3bd), 0, 3.3, 0, g);
+  mesh(new THREE.BoxGeometry(0.06, 2.4, 1.8), M(0x2a6b6b, { roughness: 0.15, metalness: 0.3 }), -4.0, 1.2, 0, g);
+  const wl = M(0xd9f3ff, { emissive: 0xbfe8ff, emissiveIntensity: 0.35, roughness: 0.1 });
+  for (const z of [-1.9, 1.9]) mesh(new THREE.BoxGeometry(0.06, 1.1, 1.3), wl, -4.0, 2.2, z, g);
+  mesh(new THREE.SphereGeometry(2.2, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0xe8fff8, roughness: 0.05, transparent: true, opacity: 0.32, metalness: 0.1, clearcoat: 1 }), 0, 4.2, 0, g).castShadow = false;
+  for (let i = 0; i < 9; i++) blob(g, M(0x5cb553, { emissive: 0x2c7a2a, emissiveIntensity: 0.35 }), (R() - .5) * 2, 4.5, (R() - .5) * 2, 0.4, 0.18, 0.4);
+  const steel = M(0xb8c2cc, { metalness: 0.85, roughness: 0.28 });
+  for (const z of [1.6, -0.6, -2.8]) { mesh(new THREE.CylinderGeometry(0.85, 0.85, 3, 28), steel, 5.4, 1.5, z, g); mesh(new THREE.SphereGeometry(0.85, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), steel, 5.4, 3, z, g); mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.4, 10), steel, 4.6, 2.4, z, g).rotation.z = Math.PI / 2; }
+  mesh(new THREE.BoxGeometry(8.9, 0.3, 6.9), M(0xcfd6d8), 0, 0.1, 0, g);
+  for (const x of [-2.4, 0, 2.4]) { winBox(g, x, 2.0, 3.02, 0, 1.2, 1.0); winBox(g, x, 2.0, -3.02, Math.PI, 1.2, 1.0); }
+  mesh(new THREE.BoxGeometry(1.3, 0.12, 2.6), M(0x7fd3bd), -4.6, 2.65, 0, g); for (const z of [-1.2, 1.2]) mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 8), M(0xffffff), -5.15, 1.3, z, g);
+  mesh(new THREE.BoxGeometry(1.2, 0.18, 2.4), M(0xdfe5e6), -4.7, 0.12, 0, g);
+  for (const [w, d, x, z] of [[8, 0.06, 0, 2.95], [8, 0.06, 0, -2.95], [0.06, 6, 3.95, 0], [0.06, 6, -3.95, 0]]) mesh(new THREE.BoxGeometry(w, 0.06, d), M(0xffffff), x, 4.6, z, g);
+  for (const x of [-3.9, 3.9]) for (const z of [-2.9, 2.9]) mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 6), M(0xffffff), x, 4.4, z, g);
+  mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.9, 16), M(0xb8c2cc, { metalness: 0.85, roughness: 0.28 }), 2.9, 4.65, -1.9, g); mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 16), M(0xb8c2cc, { metalness: 0.85, roughness: 0.28 }), 2.9, 5.15, -1.9, g);
+  for (const z of [-2.2, 2.2]) { mesh(new THREE.BoxGeometry(0.9, 0.5, 0.9), M(0x9c7350), -4.9, 0.25, z, g); const b = mesh(CANOPY[0], FOLG, -4.9, 0.95, z, g); b.scale.setScalar(0.6); }
+  place(g, 68, -6, 0); rect(63.9, 72.1, -9.1, -2.9); for (const z of [1.6, -0.6, -2.8]) coll(73.4, -6 + z, 1.05);
+  place(makeSign('저온 추출 연구소', '④ 50℃ 이하 · 72시간'), 62, -10.4, faceTo(62, -10.4, 58, -4));
+  infoBoard(65.5, 1.4, [62, 6], '저온 추출 이야기', 'B_LAB');
+  INTER.push({ x: 62.6, z: -6, r: 2.2, label: '🌡️ 저온 추출 도전', fn: gameTemp });
+})();
+
+/* ============ products ============ */
+const GI = '전성분은 제품 패키지 기준이에요 (확인 예정)', UC = '스킨케어 마지막 단계에 얼굴 전체에 펴 발라요.', UP = '사용법은 패키지 안내를 따라 주세요.', VF = '비건 · 무알코올 · 무향료';
+const PRODUCTS = [
+  { n: '순디 병풀 에센스', c: '#bfe6c4', en: 'Soondy Centella Asiatica Essence', vol: '100ml · 워터 타입 에센스', step: 3, code: 'CENTELLA',
+    tag: '제주 믹순 밭 병풀을 72시간 저온 추출한 진정 에센스', li: ['제주 우도 믹순 밭에서 키운 병풀', '50℃ 이하 · 72시간 저온 추출', VF, '순디 에디션 수익금 일부 기부 ❄️'],
+    ing: '정제수, 부틸렌글라이콜, 병풀추출물', use: '토너 다음, 아침·저녁으로 얼굴과 목에 적당량을 펴 발라요.', skin: '붉고 예민해진 피부, 진정이 필요한 피부' },
+  { n: '콩 에센스', c: '#efe2bf', en: 'Bean Essence', vol: '50ml · 펌프 타입', kind: 'pump', code: 'BEAN',
+    tag: '유산균으로 발효한 콩·보리·석류·배로 결을 정돈하는 에센스', li: ['4가지 식물 발효 원료 (콩·보리·석류·배)', '쫀쫀한 제형이 각질과 피지를 부드럽게 정돈', VF],
+    ing: '락토바실러스/콩발효추출물 외 식물 발효 원료 (전성분은 패키지 기준)', use: '토너 다음 적당량을 3~5분 부드럽게 마사지해 흡수시켜요. 각질 케어는 주 2~3회.', skin: '거친 결, 넓어 보이는 모공, 칙칙한 피부' },
+  { n: '갈락토미세스 에센스', c: '#f3ead2', en: 'Galactomyces Ferment Essence', vol: '100ml · 에센스', step: 1, code: 'GALACTO',
+    tag: '갈락토미세스 발효 여과물로 맑은 광을 채우는 첫 단계 에센스', li: ['갈락토미세스 발효 여과물 중심의 단순한 처방', '발효로 잘게 쪼개 흡수가 빠름', VF],
+    ing: '갈락토미세스발효여과물, 부틸렌글라이콜', use: '세안·토너 다음, 가장 먼저 두드려 흡수시켜요.', skin: '칙칙하고 푸석한 피부' },
+  { n: '비피다 에센스', c: '#e2d8f3', en: 'Bifida Ferment Essence', vol: '100ml · 에센스', step: 2, code: 'BIFIDA',
+    tag: '비피다 발효 추출물로 피부 장벽을 돕는 두 번째 단계 에센스', li: ['비피다 발효 추출물 중심 처방', '약해진 장벽과 속건조 케어', VF],
+    ing: '정제수, 부틸렌글라이콜, 비피다발효추출물, 글리세린', use: '갈락토미세스 다음, 두드려 흡수시켜요.', skin: '건조하고 장벽이 약해진 피부' },
+  { n: '에센스 레이어링 세트 NO.1', c: '#d2ecd0', en: 'Essence Layering Set NO.1', vol: '갈락토미세스 + 비피다 + 병풀', kind: 'set', code: 'SET',
+    tag: '갈락토미세스 → 비피다 → 병풀 순서로 겹쳐 바르는 믹순 대표 루틴', li: ['1단계 갈락토미세스: 광채', '2단계 비피다: 장벽', '3단계 병풀: 진정'],
+    ing: '각 제품 전성분과 동일', use: '세안·토너 다음 1→2→3 순서로 한 겹씩 두드려 흡수시켜요.', skin: '무엇부터 쓸지 고민될 때' },
+  { n: '병풀 클렌징 폼', c: '#c9e6cf', en: 'Centella Cleansing Foam', vol: '150ml · 폼 클렌저', kind: 'tube', code: 'FOAM',
+    tag: '병풀 추출물 32.8%를 담은 순한 약산성 폼 클렌저', li: ['병풀 추출물 32.8%', 'pH 4~5 약산성 · 비건 · 무향료', '당김 없이 순하게 세안'],
+    ing: GI, use: '손에서 거품을 내 젖은 얼굴에 마사지한 뒤 미온수로 헹궈요.', skin: '예민하고 쉽게 붉어지는 피부' },
+  { n: '시카히알 딥 수딩 크림', c: '#cfe8d4', en: 'Cica-Hyal Deep Soothing Cream', vol: '50ml · 크림', kind: 'jar', code: 'CICA',
+    tag: '시카 라인의 딥 수딩 크림', li: ['시카 라인 · 진정 크림'], ing: GI, use: UC, skin: '진정과 보습이 함께 필요한 피부' },
+  { n: '콩 크림', c: '#efe2bf', en: 'Bean Cream', vol: '65ml · 크림', kind: 'jar', code: 'CREAM',
+    tag: '콩·배·석류·보리 발효 추출물을 담은 쫀쫀한 보습 크림', li: ['콩 에센스와 같은 식물 발효 원료', '끈적임 없이 촉촉한 보습막', '슬리핑 팩처럼 도톰하게 발라도 좋아요'],
+    ing: GI, use: '토너 다음 얼굴 전체에 펴 발라 흡수시켜요.', skin: '푸석하고 건조한 피부' },
+  { n: '콩 클렌징 오일', c: '#e8d49a', en: 'Bean Cleansing Oil', vol: '195ml · 클렌징 오일', kind: 'pump', code: 'OIL',
+    tag: '콩 에센스의 발효 원료를 담은 산뜻한 클렌징 오일', li: ['콩·보리 발효 원료', '워터프루프 메이크업까지 말끔하게', '18가지 성분의 단순한 처방'],
+    ing: GI, use: '마른 얼굴에 2~3펌프를 마사지하고, 물을 묻혀 유화한 뒤 미온수로 헹궈요.', skin: '메이크업과 선크림을 지우는 첫 세안' },
+  { n: '콩 콜라겐 하이드로겔 마스크', c: '#f1dcc0', en: 'Bean Collagen Hydrogel Mask', vol: '5매입 · 하이드로겔 마스크', kind: 'pouch', code: 'MASK',
+    tag: '콩 라인의 콜라겐 하이드로겔 마스크', li: ['상·하 2피스 하이드로겔 시트'], ing: GI, use: '세안·토너 다음, 필름을 떼고 위아래 시트를 얼굴에 밀착해요.', skin: '탄력과 수분이 필요한 날' },
+  { n: '퍼플라이스 TXA 토닝 세럼', c: '#d9c8ec', en: 'Purple Rice TXA Toning Serum', vol: '30ml · 세럼', kind: 'dropper', code: 'TXA',
+    tag: '트라넥사믹애씨드를 담은 퍼플라이스 라인 토닝 세럼', li: ['퍼플라이스 라인', '트라넥사믹애씨드(TXA) 토닝 케어'], ing: GI, use: '토너 다음 적당량을 얼굴에 펴 발라요.', skin: '칙칙한 피부 톤이 고민일 때' },
+  { n: '퍼플라이스 TXA 토닝 캡슐 크림', c: '#cbb6e6', en: 'Purple Rice TXA Toning Capsule Cream', vol: '50ml · 캡슐 크림', kind: 'jar', code: 'TXA',
+    tag: '트라넥사믹애씨드 캡슐을 담은 퍼플라이스 라인 크림', li: ['퍼플라이스 라인', '트라넥사믹애씨드(TXA) 토닝 케어'], ing: GI, use: UC, skin: '칙칙한 피부 톤이 고민일 때' },
+  { n: '멜팅 콜라겐 넥 앤 포헤드 필름', c: '#f6d6d0', en: 'Melting Collagen Neck & Forehead Film', vol: '5회분 · 5매입', kind: 'pouch', code: 'FILM',
+    tag: '목과 이마에 붙이는 멜팅 콜라겐 필름', li: ['목·이마 전용 필름'], ing: GI, use: UP, skin: '목과 이마 탄력이 고민일 때' },
+  { n: '멜팅 콜라겐 치크 필름', c: '#f3c9c0', en: 'Melting Collagen Cheek Film', vol: '5회분 · 10매입', kind: 'pouch', code: 'FILM',
+    tag: '볼에 붙이는 멜팅 콜라겐 필름', li: ['볼 전용 필름'], ing: GI, use: UP, skin: '볼 탄력이 고민일 때' },
+];
+PRODUCTS.forEach(p => p.hex = parseInt(p.c.slice(1), 16));
+// product cut-out illustrations (drawn in code; swap for real cut-out photos when supplied)
+function prodArt(pi, h = 190) {
+  const p = PRODUCTS[pi], uid = 'pg' + pi + '_' + h, t = p.code;
+  const grad = (id, c) => `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".3" stop-color="${c}"/><stop offset=".8" stop-color="${c}"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>`;
+  const label = (x, y, w, hh, tx) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="#fff" opacity=".96"/><text x="${x + w / 2}" y="${y + hh * 0.4}" text-anchor="middle" font-family="Jua,sans-serif" font-size="${w * 0.21}" fill="#2f6b4f">mixsoon</text><text x="${x + w / 2}" y="${y + hh * 0.66}" text-anchor="middle" font-family="sans-serif" font-size="${w * 0.1}" fill="#5d6b63">${tx}</text>`;
+  const F = `fill="url(#${uid})" stroke="rgba(0,0,0,.08)"`;
+  const ess = (id, tx, bear) => `<rect x="46" y="8" width="28" height="26" rx="4" fill="#2b2b30"/><rect x="51" y="32" width="18" height="10" fill="#e9e9e4"/><rect x="30" y="40" width="60" height="146" rx="11" fill="url(#${id})" stroke="rgba(0,0,0,.08)"/><rect x="36" y="50" width="5" height="118" rx="2.5" fill="#fff" opacity=".55"/>${label(40, 86, 40, 54, tx)}${bear ? '<g transform="translate(60 162)"><circle r="9" fill="#fff8ec"/><circle cx="-7" cy="-7" r="3.2" fill="#fff8ec"/><circle cx="7" cy="-7" r="3.2" fill="#fff8ec"/><circle cx="-3.2" cy="-1.5" r="1" fill="#222"/><circle cx="3.2" cy="-1.5" r="1" fill="#222"/><ellipse cy="1.8" rx="1.8" ry="1.2" fill="#222"/><circle cx="-5.5" cy="2.5" r="1.8" fill="#f3ae96"/><circle cx="5.5" cy="2.5" r="1.8" fill="#f3ae96"/></g>' : ''}`;
+  let defs = grad(uid, p.c), body, sw = 32;
+  if (p.kind === 'pump') body = `<rect x="30" y="20" width="18" height="5" rx="2" fill="#2b2b30"/><rect x="44" y="18" width="34" height="11" rx="3" fill="#2b2b30"/><rect x="57" y="28" width="6" height="22" fill="#cfcfc9"/><rect x="47" y="48" width="26" height="14" rx="3" fill="#2b2b30"/><rect x="32" y="60" width="56" height="126" rx="11" ${F}/><rect x="38" y="70" width="5" height="100" rx="2.5" fill="#fff" opacity=".55"/>${label(41, 98, 38, 52, t)}`;
+  else if (p.kind === 'tube') body = `<path d="M34 36h52l-6 122H40Z" ${F}/><rect x="33" y="30" width="54" height="8" rx="2" fill="#e9e9e4"/><rect x="42" y="158" width="36" height="28" rx="5" fill="#fff" stroke="rgba(0,0,0,.12)"/><rect x="41" y="46" width="4" height="96" rx="2" fill="#fff" opacity=".5"/>${label(43, 70, 34, 48, t)}`;
+  else if (p.kind === 'jar') { body = `<rect x="22" y="96" width="76" height="26" rx="6" fill="#fff" stroke="rgba(0,0,0,.12)"/><rect x="24" y="118" width="72" height="68" rx="12" ${F}/><rect x="30" y="126" width="5" height="50" rx="2.5" fill="#fff" opacity=".55"/>${label(40, 132, 40, 42, t)}`; sw = 40; }
+  else if (p.kind === 'pouch') { body = `<rect x="24" y="44" width="72" height="142" rx="6" ${F}/><rect x="24" y="44" width="72" height="12" rx="4" fill="#fff" opacity=".7"/><circle cx="60" cy="50" r="2.4" fill="rgba(0,0,0,.25)"/><ellipse cx="60" cy="150" rx="17" ry="20" fill="#fff" opacity=".85"/><ellipse cx="53" cy="146" rx="3.4" ry="2.2" fill="${p.c}"/><ellipse cx="67" cy="146" rx="3.4" ry="2.2" fill="${p.c}"/>${label(38, 68, 44, 50, t)}`; sw = 38; }
+  else if (p.kind === 'dropper') body = `<rect x="52" y="34" width="16" height="30" rx="7" fill="#2b2b30"/><rect x="47" y="60" width="26" height="14" rx="3" fill="#fff" stroke="rgba(0,0,0,.12)"/><rect x="38" y="74" width="44" height="112" rx="10" ${F}/><rect x="43" y="82" width="4" height="90" rx="2" fill="#fff" opacity=".55"/>${label(43, 104, 34, 46, t)}`;
+  else if (p.kind === 'set') { defs = [2, 3, 0].map((k, i) => grad(uid + i, PRODUCTS[k].c)).join(''); body = [2, 3, 0].map((k, i) => `<g transform="translate(${-16 + i * 38} 62) scale(.62)">${ess(uid + i, String(i + 1), k === 0)}</g>`).join(''); sw = 52; }
+  else body = ess(uid, t, pi === 0);
+  return `<svg viewBox="0 0 120 200" height="${h}" style="display:block;margin:0 auto"><defs>${defs}</defs><ellipse cx="60" cy="189" rx="${sw}" ry="6" fill="rgba(0,0,0,.13)"/>${body}</svg>`;
+}
+const TABLES = [
+  { t: '콩 라인', s: 'BEAN LINE', p: [1, 7, 8], at: [-10, -7], accent: 0xe3cf9a },
+  { t: '병풀 라인', s: 'CENTELLA LINE', p: [0, 5, 6], at: [1, -7], accent: 0x8fcf9a },
+  { t: '레이어링 바', s: 'LAYERING 1 → 2 → 3', p: [4, 2, 3, 0], at: [10, 0], accent: 0xbfe6d2 },
+  { t: '쌀 라인', s: 'PURPLE RICE LINE', p: [10, 11], at: [-10, 7], accent: 0xcdbfe8 },
+  { t: '팩 · 패드', s: 'PACK & PAD', p: [9, 12, 13], at: [1, 7], accent: 0xf2c4b8 },
+];
+const BW = 20, BD = 13; // pop-up half extents
+const PICK = []; let floorIn;
+function bottle(pi, sc = 1) {
+  const p = PRODUCTS[pi], b = new THREE.Group(); const gm = new THREE.MeshPhysicalMaterial({ color: p.hex, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1 }), wh = M(0xffffff, { roughness: 0.5 }), dk = M(0x2b2b30, { roughness: 0.3 });
+  if (p.kind === 'set') { mesh(new THREE.BoxGeometry(0.74, 0.62, 0.3), wh, 0, 0.31, 0, b); mesh(new THREE.BoxGeometry(0.76, 0.2, 0.31), gm, 0, 0.3, 0, b); [2, 3, 0].forEach((k, i) => mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 14), M(PRODUCTS[k].hex, { roughness: 0.2 }), -0.24 + i * 0.24, 0.76, 0, b)); }
+  else if (p.kind === 'pump') { const h = p.code === 'OIL' ? 0.7 : 0.5; mesh(new THREE.CylinderGeometry(0.19, 0.19, h, 28), gm, 0, h / 2, 0, b); mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.08, 16), dk, 0, h + 0.04, 0, b); mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.16, 8), M(0xcfcfc9), 0, h + 0.16, 0, b); mesh(new THREE.BoxGeometry(0.26, 0.06, 0.1), dk, 0.05, h + 0.26, 0, b); mesh(new THREE.BoxGeometry(0.2, 0.22, 0.01), wh, 0, h / 2, 0.19, b); }
+  else if (p.kind === 'tube') { mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.62, 24), gm, 0, 0.47, 0, b).scale.z = 0.6; mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.16, 20), wh, 0, 0.08, 0, b); mesh(new THREE.BoxGeometry(0.2, 0.24, 0.01), wh, 0, 0.5, 0.115, b); }
+  else if (p.kind === 'jar') { mesh(new THREE.CylinderGeometry(0.27, 0.25, 0.26, 32), gm, 0, 0.13, 0, b); mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.1, 32), wh, 0, 0.31, 0, b); }
+  else if (p.kind === 'pouch') { const m = mesh(new THREE.BoxGeometry(0.5, 0.7, 0.04), gm, 0, 0.36, 0, b); m.rotation.x = -0.18; mesh(new THREE.BoxGeometry(0.3, 0.22, 0.045), wh, 0, 0.44, 0.012, b).rotation.x = -0.18; }
+  else if (p.kind === 'dropper') { mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.42, 24), gm, 0, 0.21, 0, b); mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.07, 16), wh, 0, 0.45, 0, b); blob(b, dk, 0, 0.58, 0, 0.065, 0.11, 0.065); mesh(new THREE.BoxGeometry(0.16, 0.18, 0.01), wh, 0, 0.2, 0.14, b); }
+  else { mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.62, 28), gm, 0, 0.31, 0, b); mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.08, 20), wh, 0, 0.66, 0, b); mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.24, 16), dk, 0, 0.82, 0, b); mesh(new THREE.BoxGeometry(0.22, 0.26, 0.01), wh, 0, 0.3, 0.2, b); }
+  b.scale.setScalar(sc); b.userData.pi = pi; PICK.push(b); return b;
+}
+
+(function showroomOutside() {
+  const g = new THREE.Group(); const frame = M(0xf8f8f4, { roughness: 0.4 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0xe6fff7, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+  mesh(new THREE.BoxGeometry(12.4, 0.3, 9.4), M(0xe8dcc6, { roughness: 0.7 }), 0, -0.15, 0, g);
+  const H = 3.2; const pane = (w, x, z, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, H), glass); p.position.set(x, H / 2, z); p.rotation.y = ry; g.add(p); };
+  pane(12, 0, -4.5, 0); pane(12, 0, 4.5, 0); pane(9, 6, 0, Math.PI / 2); pane(3.3, -6, -2.85, Math.PI / 2); pane(3.3, -6, 2.85, Math.PI / 2);
+  for (const s of [-1, 1]) { const rp = new THREE.Mesh(new THREE.PlaneGeometry(12, 4.85), glass); rp.position.set(0, H + 0.9, s * 2.25); rp.rotation.x = -Math.PI / 2 + s * 0.38; g.add(rp); }
+  for (const x of [-6, -3, 0, 3, 6]) for (const z of [-4.5, 4.5]) { mesh(new THREE.BoxGeometry(0.12, H, 0.12), frame, x, H / 2, z, g); mesh(new THREE.BoxGeometry(0.1, 4.9, 0.1), frame, x, H + 0.9, z * 0.5, g).rotation.x = z > 0 ? 1.19 : -1.19; }
+  for (const z of [-4.5, 4.5]) mesh(new THREE.BoxGeometry(12.1, 0.12, 0.12), frame, 0, H, z, g);
+  mesh(new THREE.BoxGeometry(12.1, 0.12, 0.12), frame, 0, H + 1.8, 0, g);
+  mesh(new THREE.BoxGeometry(0.2, 2.7, 2.4), M(0x2f6b4f, { roughness: 0.5 }), -6, 1.35, 0, g);
+  mesh(new THREE.BoxGeometry(0.22, 2.2, 1.6), M(0xfff3c4, { emissive: 0xffe39a, emissiveIntensity: 0.9 }), -6.02, 1.2, 0, g).castShadow = false;
+  for (const [x, z] of [[-2, -2], [2, 2], [3, -2.4], [-3, 2.2]]) { mesh(new THREE.CylinderGeometry(1, 1, 0.9, 24), M(0xffffff, { roughness: 0.4 }), x, 0.45, z, g); blob(g, M(0xbfe6c4, { roughness: 0.3 }), x, 1.2, z, 0.3, 0.4, 0.3); }
+  mesh(new THREE.BoxGeometry(13, 0.24, 10), M(0xd6cab3, { roughness: 0.9 }), 0, -0.3, 0, g);
+  const aw = mesh(new THREE.BoxGeometry(1.8, 0.1, 3.2), M(0x7fd3bd), -6.95, 2.95, 0, g); aw.rotation.z = 0.16; for (const z of [-1.5, 1.5]) mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.8, 8), M(0xffffff), -7.75, 1.4, z, g);
+  mesh(new THREE.BoxGeometry(1.6, 0.14, 2.6), M(0xb0855a), -7.0, -0.1, 0, g);
+  for (const z of [-2.6, 2.6]) { mesh(new THREE.BoxGeometry(0.9, 0.55, 0.9), M(0x9c7350), -6.9, 0.27, z, g); const b = mesh(CANOPY[1], FOLG, -6.9, 1.05, z, g); b.scale.setScalar(0.65); }
+  for (let i = 0; i < 11; i++) blob(g, M(0xfff3c4, { emissive: 0xffe39a, emissiveIntensity: 1.6 }), -5.5 + i * 1.1, H + 1.62 - Math.sin(i / 10 * Math.PI) * 0.25, 0, 0.1).castShadow = false;
+  place(g, 50, 34, Math.PI); g.position.y = 1.9; rect(43.9, 56.1, 29.4, 38.6);
+  INTER.push({ x: 57.6, z: 34, r: 3, label: '🚪 믹순 팝업 들어가기', fn: enterShop });
+  const big = makeBear({ scale: 1.9, glb: true }); const ped = new THREE.Group();
+  mesh(new THREE.CylinderGeometry(1.4, 1.5, 0.5, 40), M(0xffffff, { roughness: 0.4 }), 0, 0.25, 0, ped); big.group.position.y = 0.5; ped.add(big.group);
+  place(ped, 59.2, 40.2, Math.PI / 2 - 0.5); coll(59.2, 40.2, 1.7); window.__statue = big;
+  place(makeSign('믹순 팝업 스토어', '⑤ 문으로 들어가 보세요'), 63.5, 37.6, faceTo(63.5, 37.6, 66, 30));
+})();
+(function showroomInside() { // a wide exhibition-style stand: one zone per product line
+  const g = new THREE.Group(); g.position.set(IN.x, IN.y, IN.z); scene.add(g);
+  const W = BW * 2, D = BD * 2, HW = 7, G1 = 0x2f8f63, G2 = 0x7fd3bd;
+  const wht = M(0xffffff, { roughness: 0.4 }), grn = M(G1, { roughness: 0.5 }), mint = M(G2, { roughness: 0.45 }), glowM = M(0xfff3c4, { emissive: 0xffe39a, emissiveIntensity: 1.3 }), woodM = M(0xb0855a);
+  // floor, plinth, studio ground
+  floorIn = mesh(new THREE.BoxGeometry(W + 0.6, 0.4, D + 0.6), M(0xcfeedd, { roughness: 0.22 }), 0, -0.2, 0, g); floorIn.castShadow = false;
+  mesh(new THREE.BoxGeometry(W + 1.4, 0.5, D + 1.4), wht, 0, -0.62, 0, g); mesh(new THREE.BoxGeometry(W + 1.7, 0.14, D + 1.7), grn, 0, -0.86, 0, g);
+  mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), M(0xf1f2ee, { roughness: 1 }), 0, -0.94, 0, g).castShadow = false;
+  const fgT = canvasTex(666, 1024, (x, Wc, H) => { x.clearRect(0, 0, Wc, H); x.strokeStyle = '#fff'; x.lineWidth = 8; x.setLineDash([26, 18]); rr(x, 40, 46, Wc - 80, H - 150, 110); x.stroke(); x.beginPath(); x.moveTo(Wc / 2, H - 120); x.lineTo(Wc / 2, 300); x.stroke(); x.setLineDash([]); x.fillStyle = '#fff'; for (let i = 0; i < 9; i++) x.fillRect(Wc / 2 - 114 + i * 26, H - 92, 13, 80); x.fillStyle = 'rgba(47,143,99,.9)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '92px Jua'; x.fillText('mixsoon', Wc / 2, H - 172); x.font = '22px "Gowun Dodum"'; x.fillText('THE POWER OF PURE NATURE', Wc / 2, H - 122); });
+  const fgG = new THREE.PlaneGeometry(D - 0.6, W - 0.6); fgG.rotateZ(-Math.PI / 2); fgG.rotateX(-Math.PI / 2);
+  const fgM = new THREE.Mesh(fgG, new THREE.MeshStandardMaterial({ map: fgT, transparent: true, depthWrite: false, roughness: 0.4 })); fgM.position.y = 0.03; fgM.receiveShadow = true; g.add(fgM);
+  // walls (inward-facing planes, so the stand is always open toward the camera), caps, posts, fascia
+  const wallM = new THREE.MeshStandardMaterial({ color: 0xfbf7ee, roughness: 0.95 }), band = new THREE.MeshStandardMaterial({ color: 0xcfe3d2, roughness: 0.95 });
+  const fasT = canvasTex(2048, 80, (x, Wc, H) => { x.fillStyle = '#2f8f63'; x.fillRect(0, 0, Wc, H); x.fillStyle = '#fff'; x.textBaseline = 'middle'; for (let i = 0; i < 4; i++) { x.font = '44px Jua'; x.fillText('mixsoon', 30 + i * 512, 42); x.font = '26px "Gowun Dodum"'; x.fillText('POP-UP · PURE NATURE', 215 + i * 512, 44); } });
+  const wall = (w, x, z, ry) => { for (const [m, h, y, o] of [[wallM, HW, HW / 2, 0], [band, 1.2, 0.61, 0.01], [new THREE.MeshStandardMaterial({ map: fasT, roughness: 0.8 }), 0.85, HW - 0.5, 0.02]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x + Math.sin(ry) * o, y, z + Math.cos(ry) * o); p.rotation.y = ry; p.receiveShadow = true; g.add(p); } };
+  wall(W, 0, -BD, 0); wall(W, 0, BD, Math.PI); wall(D, BW, 0, -Math.PI / 2); wall(D, -BW, 0, Math.PI / 2);
+  mesh(new THREE.BoxGeometry(W + 0.9, 0.16, 0.45), wht, 0, HW + 0.08, -BD - 0.22, g); mesh(new THREE.BoxGeometry(0.45, 0.16, D + 0.9), wht, BW + 0.22, HW + 0.08, 0, g);
+  for (const [x, z] of [[-BW - 0.1, -BD - 0.1], [BW + 0.1, -BD - 0.1], [BW + 0.1, BD + 0.1]]) mesh(new THREE.BoxGeometry(0.5, HW + 0.7, 0.5), wht, x, HW / 2 - 0.25, z, g);
+  // brand wall + poster/tile wall + lit shelf bays
+  const logo = canvasTex(1024, 384, (x, Wc, H) => { x.fillStyle = '#fbf7ee'; x.fillRect(0, 0, Wc, H); x.fillStyle = '#2f6b4f'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '190px Jua'; x.fillText('mixsoon', Wc / 2, 150); x.fillStyle = '#5d6b63'; x.font = '46px "Gowun Dodum"'; x.fillText('The Power of Pure Nature · POP-UP', Wc / 2, 300); });
+  const lp = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 5.06), new THREE.MeshStandardMaterial({ map: logo, roughness: 0.9 })); lp.position.set(BW - 0.04, 3.7, 0); lp.rotation.y = -Math.PI / 2; g.add(lp);
+  const tile = canvasTex(512, 320, (x, Wc, H) => { x.fillStyle = '#2f8f63'; x.fillRect(0, 0, Wc, H); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3; for (let i = 0; i <= 16; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, H); x.stroke(); } for (let j = 0; j <= 10; j++) { x.beginPath(); x.moveTo(0, j * 32); x.lineTo(Wc, j * 32); x.stroke(); } });
+  const tp2 = new THREE.Mesh(new THREE.PlaneGeometry(8, 5), new THREE.MeshStandardMaterial({ map: tile, roughness: 0.35 })); tp2.position.set(1, 3.4, -BD + 0.03); g.add(tp2);
+  const poster = canvasTex(768, 512, (x, Wc, H) => { x.fillStyle = '#e4f1e2'; rr(x, 0, 0, Wc, H, 30); x.fill(); x.fillStyle = '#2f6b4f'; x.textAlign = 'center'; x.font = '74px Jua'; x.fillText(L('제주 우도 병풀'), Wc / 2, 150); x.font = '54px Jua'; x.fillText(L('50℃ 이하 · 72시간'), Wc / 2, 270); x.fillStyle = '#5d6b63'; x.font = '36px "Gowun Dodum"'; x.fillText(L('천천히, 저온으로 추출해요'), Wc / 2, 370); }, true);
+  const pp = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.07), new THREE.MeshStandardMaterial({ map: poster, roughness: 0.9 })); pp.position.set(1, 3.6, -BD + 0.05); g.add(pp);
+  for (const [sx, k0] of [[-13.5, 1], [-7, 7], [9.5, 0], [16, 5]]) { for (const dx of [-2.6, 2.6]) mesh(new THREE.BoxGeometry(0.16, 4.4, 0.6), wht, sx + dx, 2.7, -BD + 0.32, g); mesh(new THREE.BoxGeometry(5.36, 0.16, 0.6), wht, sx, 4.95, -BD + 0.32, g); mesh(new THREE.BoxGeometry(5.0, 0.08, 0.5), glowM, sx, 4.82, -BD + 0.32, g).castShadow = false;
+    for (let t = 0; t < 4; t++) { mesh(new THREE.BoxGeometry(5.04, 0.08, 0.6), M(0xd8c8ad), sx, 0.9 + t * 0.95, -BD + 0.34, g); for (let k = 0; k < 7; k++) mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.48, 16), M(PRODUCTS[(k0 + ((k + t) % 2 ? 1 : 0) * (k0 === 0 ? 5 : 0)) % PRODUCTS.length].hex, { roughness: 0.2 }), sx - 2.1 + k * 0.7, 1.18 + t * 0.95, -BD + 0.34, g); } }
+  // door
+  for (const [w, h, m, o] of [[2.6, 3.4, grn, 0.02], [1.9, 2.9, M(0xdff3ff, { emissive: 0xcfeaff, emissiveIntensity: 0.9 }), 0.03]]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); d.position.set(-BW + o, h / 2, 0); d.rotation.y = Math.PI / 2; g.add(d); }
+  INTER.push({ x: IN.x - BW + 1.2, z: 0, r: 1.9, label: '🚪 밖으로 나가기', fn: exitShop });
+  // line zones
+  TABLES.forEach((T, ti) => {
+    const [tx, tz] = T.at, acc = M(T.accent, { roughness: 0.5 });
+    mesh(new THREE.CylinderGeometry(4.3, 4.3, 0.02, 56), acc, tx, 0.035, tz, g).castShadow = false; mesh(new THREE.TorusGeometry(4.3, 0.06, 6, 56), wht, tx, 0.05, tz, g).rotation.x = Math.PI / 2;
+    mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.14, 56), wht, tx, 1.02, tz, g); mesh(new THREE.CylinderGeometry(0.8, 1.25, 0.95, 32), acc, tx, 0.475, tz, g); mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.36, 36), acc, tx, 1.27, tz, g);
+    const hero = bottle(T.p[0], 2.3); hero.position.set(tx, 1.45, tz); g.add(hero);
+    const n = T.p.length * Math.max(2, Math.round(9 / T.p.length));
+    for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + 0.4, b = bottle(T.p[k % T.p.length], 1.45); b.position.set(tx + Math.cos(a) * 1.8, 1.09, tz + Math.sin(a) * 1.8); b.rotation.y = -a + Math.PI / 2; g.add(b); }
+    mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.0, 6), M(0x999999), tx, HW - 0.5, tz, g).castShadow = false; blob(g, glowM, tx, HW - 1.1, tz, 0.34).castShadow = false;
+    const sg = makeSign(T.t, T.s, { w: 3.4, h: 1.4, post: 2.3, accent: '#2f8f63' }); sg.position.set(tx + 3.0, 0, tz - 3.0); sg.rotation.y = -Math.PI / 4; g.add(sg);
+    coll(IN.x + tx, tz, 2.75, 1); INTER.push({ x: IN.x + tx, z: tz, r: 4.3, label: '🧴 테이블 보기', fn: () => openTable(ti) });
+  });
+  // zone props
+  const [b0, c0, l0, r0, p0] = TABLES.map(T => T.at);
+  for (let i = 0; i < 6; i++) blob(g, M(0xe9d7a6, { roughness: 0.6 }), b0[0] - 3.3 + (i % 3) * 0.5, 0.26 + (i > 2 ? 0.36 : 0), b0[1] + 1.4 + (i % 2) * 0.4, 0.3, 0.26, 0.24);
+  for (const dz of [-0.5, 0.6]) { const pod = mesh(new THREE.CapsuleGeometry(0.2, 1.1, 8, 16), M(0x8fcf7a, { roughness: 0.6 }), b0[0] - 3.2, 0.24, b0[1] + 2.6 + dz, g); pod.rotation.z = Math.PI / 2; pod.rotation.y = dz; }
+  mesh(new THREE.BoxGeometry(2.2, 0.6, 0.9), woodM, c0[0] - 3.2, 0.3, c0[1] + 1.8, g); for (let i = 0; i < 3; i++) { const c = mesh(CANOPY[i % 2], FOLG, c0[0] - 3.9 + i * 0.7, 0.85, c0[1] + 1.8, g); c.scale.setScalar(0.42); }
+  mesh(new THREE.CylinderGeometry(0.5, 0.56, 1.0, 20), M(0xe8dcc0, { roughness: 0.9 }), r0[0] - 3.2, 0.5, r0[1] - 1.2, g); blob(g, M(0x7d5aa6, { roughness: 0.7 }), r0[0] - 3.2, 1.0, r0[1] - 1.2, 0.46, 0.2, 0.46); mesh(new THREE.CylinderGeometry(0.42, 0.3, 0.3, 20), wht, r0[0] - 2.2, 0.15, r0[1] - 2.0, g); blob(g, M(0x7d5aa6, { roughness: 0.7 }), r0[0] - 2.2, 0.3, r0[1] - 2.0, 0.36, 0.14, 0.36);
+  const mk = new THREE.Group(); mk.position.set(p0[0] - 3.3, 0, p0[1] - 1.4); mk.rotation.y = -Math.PI / 4; g.add(mk); const face = blob(mk, wht, 0, 1.25, 0, 0.8, 1.0, 0.06); for (const sx of [-0.3, 0.3]) blob(mk, M(0xf2c4b8), sx, 1.45, 0.05, 0.17, 0.1, 0.03); blob(mk, M(0xf2c4b8), 0, 0.9, 0.05, 0.22, 0.08, 0.03); mesh(new THREE.CylinderGeometry(0.5, 0.6, 0.2, 20), M(0xf2c4b8), 0, 0.1, 0, mk);
+  // layering bar: floating ring, hanging greens, 1-2-3 floor numbers
+  mesh(new THREE.TorusGeometry(3.4, 0.28, 12, 72), grn, l0[0], 5.9, l0[1], g).rotation.x = Math.PI / 2; const gl = mesh(new THREE.TorusGeometry(3.05, 0.07, 8, 72), glowM, l0[0], 5.74, l0[1], g); gl.rotation.x = Math.PI / 2; gl.castShadow = false;
+  for (let i = 0; i < 14; i++) { const a = i * 0.449, l = 0.5 + (i % 3) * 0.3; mesh(new THREE.CylinderGeometry(0.012, 0.012, l, 4), M(0x6aa84f), l0[0] + Math.cos(a) * 3.4, 5.7 - l / 2, l0[1] + Math.sin(a) * 3.4, g).castShadow = false; const c = mesh(CANOPY[i % 2], FOLG, l0[0] + Math.cos(a) * 3.4, 5.62 - l, l0[1] + Math.sin(a) * 3.4, g); c.scale.setScalar(0.26); }
+  for (let i = 0; i < 3; i++) mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.2, 4), M(0x999999), l0[0] + Math.cos(i * 2.094) * 3.4, 6.45, l0[1] + Math.sin(i * 2.094) * 3.4, g).castShadow = false;
+  // centella truck with a giant essence on the roof
+  const tk = new THREE.Group(); tk.position.set(13.2, 0, -9.6); g.add(tk);
+  mesh(new THREE.BoxGeometry(2.7, 1.5, 1.8), mint, 0.3, 1.15, 0, tk); mesh(new THREE.BoxGeometry(1.1, 1.05, 1.7), grn, -1.6, 0.92, 0, tk); mesh(new THREE.BoxGeometry(0.06, 0.5, 1.3), M(0xd9f3ff, { roughness: 0.1 }), -2.16, 1.1, 0, tk);
+  mesh(new THREE.BoxGeometry(1.7, 0.75, 0.08), glowM, 0.4, 1.3, 0.9, tk).castShadow = false; mesh(new THREE.BoxGeometry(1.9, 0.1, 0.5), wht, 0.4, 0.88, 1.1, tk);
+  for (let i = 0; i < 6; i++) mesh(new THREE.BoxGeometry(0.34, 0.06, 0.9), i % 2 ? wht : grn, -0.45 + i * 0.34, 1.98, 1.2, tk).rotation.x = 0.4;
+  for (const x of [-1.5, 1.0]) for (const z of [-0.85, 0.85]) mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.2, 20), M(0x2c3a3a), x, 0.34, z, tk).rotation.x = Math.PI / 2;
+  const gb = bottle(0, 3.6); gb.position.set(0.5, 1.9, -0.1); tk.add(gb); const tl = labelSprite('병풀 트럭', 'UDO FARM → BOTTLE'); tl.position.set(0.3, 5.9, 0); tk.add(tl);
+  tk.scale.setScalar(1.25); rect(IN.x + 10.2, IN.x + 15.6, -11.2, -7.9, 1);
+  // counter in front of the brand wall
+  mesh(new THREE.BoxGeometry(1.1, 1.1, 4.2), wht, 18.2, 0.55, -4.4, g); mesh(new THREE.BoxGeometry(1.24, 0.1, 4.34), mint, 18.2, 1.15, -4.4, g); mesh(new THREE.BoxGeometry(0.5, 0.42, 0.55), M(0x2c3a3a), 18.2, 1.42, -3.0, g);
+  [1, 0, 4, 9].forEach((k, i) => { const b2 = bottle(k, 1.0); b2.position.set(18.2, 1.2, -6.1 + i * 0.62); g.add(b2); }); rect(IN.x + 17.5, IN.x + 18.9, -6.6, -2.2, 1);
+  // seat steps by the door, with a small Soondy waiting
+  mesh(new THREE.BoxGeometry(5, 0.45, 3.4), wht, -16.6, 0.225, 10.6, g); mesh(new THREE.BoxGeometry(5, 0.45, 1.7), wht, -16.6, 0.675, 11.45, g);
+  for (let i = 0; i < 4; i++) for (const [y, z] of [[0.6, 9.7], [1.05, 11.4]]) { blob(g, mint, -18.3 + i * 1.1, y, z, 0.36, 0.14, 0.34); blob(g, mint, -18.3 + i * 1.1, y + 0.3, z + 0.3, 0.34, 0.3, 0.1); }
+  const sit = makeBear({ scale: 0.6 }); sit.group.position.set(-15.0, 0.4, 9.7); sit.group.rotation.y = Math.PI * 0.75; g.add(sit.group); rect(IN.x - 19.3, IN.x - 13.9, 8.8, 12.5, 1);
+  // photo zone: big Soondy on a round stage with a hoop
+  const big = makeBear({ scale: 1.7 }); big.group.position.set(15.6, 0.34, 9.2); big.group.rotation.y = -2.3; g.add(big.group); window.__statue2 = big;
+  mesh(new THREE.CylinderGeometry(1.9, 2.0, 0.34, 40), wht, 15.6, 0.17, 9.2, g); const hoop = mesh(new THREE.TorusGeometry(2.3, 0.14, 10, 48), mint, 16.4, 2.5, 10.0, g); hoop.rotation.y = -0.78; coll(IN.x + 15.6, 9.2, 2.2, 1);
+  // totem, corner plants, a giant Soondy peeking over the back wall
+  const totem = canvasTex(256, 1024, (x, Wc, H) => { x.fillStyle = '#2f8f63'; x.fillRect(0, 0, Wc, H); x.save(); x.translate(Wc / 2, H / 2); x.rotate(-Math.PI / 2); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '150px Jua'; x.fillText('mixsoon', 0, 8); x.restore(); });
+  const tm = new THREE.MeshStandardMaterial({ map: totem, roughness: 0.6 }); const tt = new THREE.Mesh(new THREE.BoxGeometry(1.6, 8.6, 1.6), [grn, tm, grn, grn, tm, grn]); tt.position.set(-BW + 1.0, 4.3, -BD + 1.0); tt.castShadow = true; g.add(tt); blob(g, mint, -BW + 1.0, 9.2, -BD + 1.0, 0.66); rect(IN.x - BW, IN.x - BW + 2.0, -BD, -BD + 2.0, 1);
+  for (const [x, z] of [[BW - 1.1, BD - 1.1], [-BW + 1.1, BD - 0.9 - 0.2], [BW - 1.1, -BD + 1.1]]) { if (z > 0 && x < 0) continue; mesh(new THREE.CylinderGeometry(0.5, 0.38, 0.8, 20), M(0xd9b48c), x, 0.4, z, g); const c = mesh(CANOPY[0], FOLG, x, 1.5, z, g); c.scale.setScalar(0.85); coll(IN.x + x, z, 0.8, 1); }
+  const peek = makeBear({ scale: 4.2 }); peek.group.position.set(8, 0.9, -BD - 2.9); g.add(peek.group); peek.arms[1].rotation.z = 2.4;
+})();
+
+/* ============ UDO: good mixsoon plaza ============ */
+let treeGrow = 0.85, treeCrown; const ART = []; const PZ = [10, 38];
+(function plaza() {
+  const [px, pz] = PZ;
+  mesh(new THREE.CylinderGeometry(7.5, 7.6, 0.24, 64), M(0xe5ddcd, { roughness: 0.9 }), px, 1.4, pz);
+  mesh(new THREE.CylinderGeometry(3, 3, 0.26, 48), M(0xd6cab3, { roughness: 0.9 }), px, 1.41, pz);
+  const bark = M(0x7a5236, { roughness: 1 });
+  mesh(new THREE.CylinderGeometry(0.42, 0.8, 1.3, 16), bark, px, 2.15, pz); mesh(new THREE.CylinderGeometry(0.3, 0.42, 2.0, 14), bark, px, 3.75, pz);
+  for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.3, r = mesh(new THREE.CylinderGeometry(0.05, 0.17, 1.1, 6), bark, px + Math.cos(a) * 0.8, 1.66, pz + Math.sin(a) * 0.8); r.rotation.set(Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2); }
+  for (let i = 0; i < 5; i++) { const a = i * 1.257, b = mesh(new THREE.CylinderGeometry(0.09, 0.18, 2.2, 8), bark, px + Math.cos(a) * 0.8, 5.1, pz + Math.sin(a) * 0.8); b.rotation.set(Math.sin(a) * 0.75, 0, -Math.cos(a) * 0.75); }
+  mesh(new THREE.TorusGeometry(2.0, 0.17, 8, 40), M(0xb0855a), px, 2.0, pz).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 6; i++) mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 8), M(0x9c7350), px + Math.cos(i * 1.047) * 2.0, 1.75, pz + Math.sin(i * 1.047) * 2.0);
+  place(makeSign('기부 나무', '💧 물을 주면 마음이 북극으로', { w: 3, h: 1.3 }), px - 4.4, pz - 3.2, faceTo(px - 4.4, pz - 3.2, px - 2, pz - 10));
+  treeCrown = new THREE.Group(); treeCrown.position.set(px, 5.6, pz); scene.add(treeCrown);
+  const lobe = (c, x, y, z, sc) => { const m = mesh(CANOPY[(x * 7 | 0) & 1], foliage(0.03, 0.3, { color: c }), x, y, z, treeCrown); m.scale.setScalar(sc); m.rotation.y = R() * 6; };
+  for (let i = 0; i < 5; i++) { const a = i * 1.257; lobe(pick([0x6ab86d, 0x5fae63, 0x7cc47f]), Math.cos(a) * 1.9, 0.1, Math.sin(a) * 1.9, 1.7); }
+  lobe(0x7cc47f, 0, 1.2, 0, 2.0); lobe(0x8fd18a, 0.4, 2.2, -0.3, 1.2);
+  for (let i = 0; i < 7; i++) { const a = R() * 6.28, e = R() * 1.1; lobe(0xffb9cc, Math.cos(a) * Math.cos(e) * 2.9, 0.4 + Math.sin(e) * 2.4, Math.sin(a) * Math.cos(e) * 2.9, 0.42); }
+  for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.2, r = 1.5 + R() * 1.3, l = 0.6 + R() * 0.5; mesh(new THREE.CylinderGeometry(0.008, 0.008, l, 4), M(0xffffff), Math.cos(a) * r, -0.9 - l / 2, Math.sin(a) * r, treeCrown).castShadow = false; const hm = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.heart, color: 0xff8fb0 })); hm.scale.setScalar(0.42); hm.position.set(Math.cos(a) * r, -1.0 - l, Math.sin(a) * r); treeCrown.add(hm); }
+  treeCrown.scale.setScalar(treeGrow); coll(px, pz, 2.25);
+  INTER.push({ x: px, z: pz, r: 4.2, label: '💧 기부 나무에 물 주기', fn: waterTree });
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; mesh(new THREE.BoxGeometry(1.8, 0.18, 0.55), M(0xb0855a), px + Math.cos(a) * 5.4, 1.95, pz + Math.sin(a) * 5.4).rotation.y = -a + Math.PI / 2; }
+  const pal = [['#ffe3ec', '#ff7aa2'], ['#e3f6ff', '#3aa0e0'], ['#fff6d6', '#f4a300'], ['#e8ffe9', '#3fae5b'], ['#f1e8ff', '#8a5cf0']];
+  for (let i = 0; i < 5; i++) {
+    const [bg, fg] = pal[i];
+    const t = canvasTex(256, 256, x => { x.fillStyle = bg; x.fillRect(0, 0, 256, 256); x.lineCap = 'round'; x.lineWidth = 10; for (let k = 0; k < 6; k++) { x.strokeStyle = pal[(i + k) % 5][1] + '66'; x.beginPath(); x.arc(40 + k * 36, 210 - (k % 2) * 30, 10 + k * 2, 0, 7); x.stroke(); } x.strokeStyle = fg; x.lineWidth = 12; x.beginPath(); x.arc(128, 118, 70, 0, 7); x.stroke(); x.fillStyle = fg; x.beginPath(); x.arc(102, 100, 9, 0, 7); x.arc(154, 100, 9, 0, 7); x.fill(); x.beginPath(); x.arc(128, 122, 38, 0.2, Math.PI - 0.2); x.stroke(); });
+    ART.push(t.userData.canvas.toDataURL());
+    const a = Math.PI * (0.18 + i * 0.16), x = px + Math.cos(a) * 9.6, z = pz + Math.sin(a) * 9.6; const e = new THREE.Group();
+    mesh(new THREE.BoxGeometry(1.7, 1.3, 0.1), M(0xf7f3ea), 0, 1.6, 0, e);
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.05), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })); pic.position.set(0, 1.6, 0.056); e.add(pic);
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.07, 1.8, 0.07), M(0x9c7350), s * 0.55, 0.85, -0.15, e).rotation.x = 0.12;
+    place(e, x, z, faceTo(x, z, px, pz));
+  }
+  INTER.push({ x: px, z: pz + 8.6, r: 3.4, label: '🖼️ Love yourself 갤러리', fn: openGallery });
+  const tr = [], cr = [];
+  for (let i = 0; i < 7; i++) { const x = -5 + R() * 6, z = 40 + R() * 7; const h = terrainH(x, z); if (h < 0.8) continue; tr.push({ x, y: h + 2.5, z, sx: 0.8, sy: 2.1, sz: 0.8 }); cr.push({ x, y: h + 5.2, z, sx: 2.2 + R(), sy: 0.9, sz: 2.2 + R(), ry: R() * 6, c: pick([0x2f7d4a, 0x3a8a52, 0x2a6e44]) }); coll(x, z, 0.5); }
+  inst(new THREE.CylinderGeometry(0.18, 0.26, 2.4, 10), M(0x7a5236), tr); inst(CANOPY[0], FOL, cr);
+  infoBoard(0.5, 37, [6, 36], '보르네오 나무 심기', 'B_BORNEO');
+  place(makeSign('착한 믹순 광장', '⑥ GOOD MIXSOON SQUARE'), 19.5, 38, faceTo(19.5, 38, 23, 32));
+})();
+
+/* ============ scenery ============ */
+const ZONES = {
+  arctic: { name: '북극 얼음섬', spawn: [AX + 2, 4], look: [AX - 1, -3] }, harbor: { name: '우도 항구', spawn: [-41, 8], look: [-46, 11.5] },
+  farm: { name: '병풀밭', spawn: [18, -27.5], look: [18, -42] }, lab: { name: '저온 추출 연구소', spawn: [57, 1], look: [68, -6] },
+  showroom: { name: '믹순 팝업', spawn: [62.5, 34], look: [50, 34] }, plaza: { name: '착한 믹순 광장', spawn: [10, 28], look: [10, 38] },
+};
+(function scenery() {
+  const VW = Object.values(ZONES).map(({ spawn: [sx, sz], look: [lx, lz] }) => { const d = Math.hypot(lx - sx, lz - sz); return [sx, sz, sx - (lx - sx) / d * 15, sz - (lz - sz) / d * 15]; });
+  const blocked = (x, z) => VW.some(v => segDist(x, z, v[0], v[1], v[2], v[3]) < 5) || FLAT.some(f => Math.hypot(x - f[0], z - f[1]) < f[2] + 1) || VIEWS.some(v => Math.hypot(x - v.x, z - v.z) < 6) || rectDist(x, z, FARM) < 3 || SIGNS.some(g => segDist(x, z, g.position.x, g.position.z, g.position.x + Math.sin(g.rotation.y) * 11, g.position.z + Math.cos(g.rotation.y) * 11) < 4);
+  const trunks = [], crowns = [], cones = [];
+  for (let k = 0; k < 6000 && crowns.length + cones.length < 300; k++) {
+    const x = lerp(-56, 104, R()), z = lerp(-66, 66, R()), h = terrainH(x, z);
+    if (h < 1.0 || pathDist(x, z) < 2.8 || blocked(x, z) || canolaK(x, z) < 1.05 || Math.hypot(x - 30, z - 32) < 10) continue;
+    const s = 0.75 + R() * 0.75;
+    if (R() < 0.55) { trunks.push({ x, y: h + 0.6 * s, z, sx: s, sy: s, sz: s }); crowns.push({ x, y: h + 2.0 * s, z, sx: s * 1.3, sy: s * 1.1, sz: s * 1.3, ry: R() * 6, c: pick([0x5c9a4a, 0x6aa84f, 0x4f8a44, 0x78b25a]) }); }
+    else { trunks.push({ x, y: h + 0.3 * s, z, sx: s * 0.8, sy: s * 0.5, sz: s * 0.8 }); cones.push({ x, y: h + 1.7 * s, z, sx: s, sy: s * 1.15, sz: s, ry: R() * 6, c: pick([0x3f7a4a, 0x4a8752, 0x356d43]) }); }
+    coll(x, z, 0.5 * s);
+  }
+  // tangerine orchard between the pop-up and the plaza
+  const fruit = [];
+  for (let gx = 21; gx <= 39; gx += 3.4) for (let gz = 24; gz <= 41; gz += 3.4) { const x = gx + (R() - .5), z = gz + (R() - .5), h = terrainH(x, z); if (pathDist(x, z) < 2.3 || h < 1 || Math.hypot(x - 30, z - 32) > 10.5 || blocked(x, z)) continue; trunks.push({ x, y: h + 0.45, z, sx: 0.8, sy: 0.75, sz: 0.8 }); crowns.push({ x, y: h + 1.7, z, sx: 1.25, sy: 1.05, sz: 1.25, c: 0x3f8a45 }); for (let i = 0; i < 7; i++) { const a = R() * 6.28, e = R() * 1.2 - 0.3; fruit.push({ x: x + Math.cos(a) * Math.cos(e) * 1.2, y: h + 1.7 + Math.sin(e) * 1.0, z: z + Math.sin(a) * Math.cos(e) * 1.2, sx: 0.17 }); } coll(x, z, 0.5); }
+  inst(new THREE.SphereGeometry(1, 10, 8), M(0xff9a1f, { roughness: 0.5, emissive: 0xff7a00, emissiveIntensity: 0.25 }), fruit, false);
+  inst(new THREE.CylinderGeometry(0.17, 0.25, 1.2, 8), M(0x86603f), trunks);
+  inst(CANOPY[0], FOL, crowns.filter((_, i) => i % 2 === 0)); inst(CANOPY[1], FOL, crowns.filter((_, i) => i % 2 === 1));
+  inst(coniferGeo(), foliage(0.012, 1.3), cones);
+  // canola fields: dense yellow bloom with green stems showing through
+  const fl = [], st = [];
+  for (const c of CANOLA) { const n = Math.round(c[2] * c[2] * 3.14 * 3.0); for (let i = 0; i < n; i++) { const a = R() * 6.28, r = Math.sqrt(R()) * c[2] * 1.12, x = c[0] + Math.cos(a) * r, z = c[1] + Math.sin(a) * r; if (canolaK(x, z) > 1 || pathDist(x, z) < 2.7) continue; const h = terrainH(x, z); if (h < 0.8) continue; const t = 0.5 + R() * 0.35; fl.push({ x, y: h + t, z, sx: 0.26 + R() * 0.12, ry: R() * 6, c: pick([0xffd83a, 0xffe25a, 0xf7c928, 0xffec7a]) }); if (i % 3 === 0) st.push({ x, y: h + t * 0.5, z, sx: 1, sy: t, sz: 1 }); } }
+  for (const [cx, cz] of [[-22, 14], [46, 4], [-2, 8], [58, -18], [24, 22], [-34, 20]]) for (let i = 0; i < 80; i++) { const x = cx + (R() + R() + R() - 1.5) * 6, z = cz + (R() + R() + R() - 1.5) * 6, h = terrainH(x, z); if (h < 0.8 || pathDist(x, z) < 1.6) continue; fl.push({ x, y: h + 0.3, z, sx: 0.2, ry: R() * 6, c: pick([0xffffff, 0xffb9cc, 0xc9a6ff, 0xffd83a]) }); }
+  inst(blossomGeo(), foliage(0.12, 0.6, { roughness: 0.7, emissive: 0x4a3c00, emissiveIntensity: 0.25 }), fl, false);
+  inst(new THREE.CylinderGeometry(0.02, 0.03, 1, 4), M(0x6aa84f), st, false);
+  const bu = [];
+  for (let k = 0; k < 2000 && bu.length < 180; k++) { const x = lerp(-54, 102, R()), z = lerp(-64, 64, R()), h = terrainH(x, z); if (h < 0.9 || pathDist(x, z) < 1.9 || blocked(x, z) || canolaK(x, z) < 1) continue; const s = 0.35 + R() * 0.5; bu.push({ x, y: h + s * 0.3, z, sx: s * 1.3, sy: s, sz: s * 1.3, c: pick([0x6aa84f, 0x7cba5a, 0x5c9a4a]) }); }
+  inst(CANOPY[1], FOL, bu);
+})();
+const clouds = [];
+(function () { const cm = M(0xffffff, { roughness: 1, emissive: 0xc8d8e8, emissiveIntensity: 0.35 }); for (let i = 0; i < 18; i++) { const c = new THREE.Group(); const n = 4 + Math.floor(R() * 4); for (let k = 0; k < n; k++) blob(c, cm, (k - n / 2) * 1.6 + R(), R() * 0.8, (R() - .5) * 1.6, 1.4 + R() * 1.3).castShadow = false; c.position.set(-190 + R() * 320, 32 + R() * 14, -100 + R() * 200); c.userData.v = 0.6 + R() * 0.8; scene.add(c); clouds.push(c); } })();
+
+/* ============ golden leaves: gold + light pillar so they read against green ============ */
+const LEAVES = [];
+(function () {
+  const lm = M(0xffd24a, { emissive: 0xffa800, emissiveIntensity: 0.9, roughness: 0.3, metalness: 0.3 });
+  for (const [x, z] of [[-34, 4], [-27, -9], [-21, -13], [3, -27], [12, -30], [30, -27], [45, -19], [39, -28], [57, -27], [58, -14], [66, 6], [70, 14], [62, 32], [36, 29], [24, 31], [-2, 33], [-16, 24], [-30, 21], [12, -6], [27, 14]]) {
+    const g = new THREE.Group(), leaf = new THREE.Group(); g.add(leaf);
+    blob(leaf, lm, 0, 0, 0, 0.42, 0.09, 0.42); blob(leaf, lm, 0.26, 0.05, 0.14, 0.24, 0.06, 0.24);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.halo, color: 0xffe9a0, transparent: true, depthWrite: false, opacity: 0.9, blending: THREE.AdditiveBlending })); halo.scale.setScalar(2.4); g.add(halo);
+    const beam = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.beam, color: 0xffe07a, transparent: true, depthWrite: false, opacity: 0.75, blending: THREE.AdditiveBlending })); beam.scale.set(1.5, 11, 1); beam.position.y = 5; g.add(beam);
+    g.position.set(x, groundY(x, z) + 1.1, z); g.userData = { by: g.position.y, got: false, leaf, beam }; scene.add(g); LEAVES.push(g);
+  }
+  $('#nLT').textContent = LEAVES.length;
+})();
+
+/* ============ NPCs (short lines) ============ */
+const STAMPS = [['gate', '⓪', '출국 게이트', '🎫'], ['ice', '①', '북극 얼음섬', '🧊'], ['harbor', '②', '우도 항구', '⚓'], ['farm', '③', '병풀밭', '🌿'], ['lab', '④', '추출 연구소', '🧪'], ['showroom', '⑤', '믹순 팝업', '🧴'], ['plaza', '⑥', '착한 광장', '💚']];
+const allUdo = () => ['harbor', 'farm', 'lab', 'showroom', 'plaza'].every(k => S.stamps[k]);
+const NPCS = [
+  { id: 'ice', name: '얼음이 할머니', role: '북극곰 · 순디의 할머니', at: [AX - 1, -3], look: [AX + 2, 4],
+    make: () => { const c = makeBear({ color: 0xf7f0e6, scale: 1.25 }); addGlasses(c); addScarf(c, 0xb9a3e6); return c; },
+    talk() {
+      if (S.ended) return [['언제든 또 오렴. 북극은 여기서 기다릴게.']];
+      if (allUdo()) return [[L('잘 다녀왔구나, 순디야! {n} 님도.', { n: S.nick }), '좋은 땅, 정직한 시간, 돌보는 마음.\n그게 순수함이란다. ❄️'], ending];
+      if (S.stamps.ice) return [['오로라 열차는 저쪽 정거장이란다.']];
+      return [['순디야, 얼음이 또 녹았구나…', '2008년, 우리 북극곰은 멸종위기종이 되었단다.', '순디 제품이 팔리면 일부가 북극곰을 지키는 데 쓰인단다.', '오로라 열차 타고 우도에 다녀오렴!'], () => stamp('ice')];
+    } },
+  { id: 'harbor', name: '순자 삼춘', role: '물개 해녀', at: [-46, 11.5], look: [-41, 8],
+    make: () => { const c = makeBear({ color: 0x9aa7b3, belly: 0xd5dde3, blush: 0xf0a8a0, ears: 'none' }); addMask(c); return c; },
+    talk() { if (S.stamps.harbor) return [['병풀밭은 유채꽃길 지낭 가민 나와마씸.']]; return [['혼저 옵서예! 우도에 잘 왔수다.', '우도는 제주에서 배로 한 번 더 들어오는 섬이우다.', '병풀밭은 유채꽃길 지낭 가민 나와마씸.', '반짝이는 황금 잎도 주우멍 갑서!'], () => stamp('harbor')]; } },
+  { id: 'farm', name: '병풀 삼촌', role: '제주 조랑말 농부', at: [21.5, -31], look: [18, -27],
+    make: () => { const c = makeBear({ color: 0xb07a4f, belly: 0xe2bd94, ears: 'pointy' }); addMane(c); addHat(c); return c; },
+    talk() { if (S.stamps.farm) return [['우도봉 지그재그 길 넘어가면 연구소야!']]; return [['여기가 믹순이 직접 키우는 우도 병풀밭이야.', '2022년부터 농약도 화학비료도 없이 키웠지.', '농약을 안 쳐서 흙이 건강해.\n덕분에 이웃 밭 흙까지 지켜져.', '농약 대신 손으로! 잡초 뽑기를 도와주면 도장을 줄게.'], gameWeed]; } },
+  { id: 'lab', name: '닥터 쿨', role: '북극여우 연구원', at: [60.5, -1.5], look: [57, 2],
+    make: () => { const c = makeBear({ color: 0xeef1f4, belly: 0xffffff, blush: 0xf5b3b3, ears: 'pointy' }); addGlasses(c); return c; },
+    talk() { if (S.stamps.lab) return [['뜨겁게 말고, 천천히! 팝업은 해안길 따라 남쪽이야.']]; return [['끓이면 좋은 성분이 망가져.', '그래서 50℃ 이하에서 72시간,\n천천히 추출해.', '고주파 저온 방식이라 성분이 그대로 살아 있어.', '온도를 지키며 직접 추출해 봐. 성공하면 도장!'], gameTemp]; } },
+  { id: 'showroom', name: '큐레이터 믹', role: '토끼 큐레이터', at: [IN.x + 16.4, -4.4], look: [IN.x + 8, -2], inside: true,
+    make: () => { const c = makeBear({ color: 0xfbf6ef, belly: 0xf6d6d0, ears: 'long' }); addScarf(c, 0x8fd8c4); return c; },
+    talk() { if (S.stamps.showroom) return [['제품을 톡 누르면 자세히 볼 수 있어!']]; return [['믹순 팝업에 어서 와!', '핵심 원료만 담은 원액 에센스를\n겹겹이 바르는 게 믹순 방식이야.', '제품 하나를 톡 눌러 살펴보면 도장을 줄게!']]; } },
+  { id: 'plaza', name: '보르', role: '보르네오에서 온 오랑우탄', at: [13.5, 30.6], look: [10, 27],
+    make: () => { const c = makeBear({ color: 0xc86a33, belly: 0xeab58d, blush: 0xf09a7a }); addLeafHat(c); return c; },
+    talk() { if (S.stamps.plaza) return [[allUdo() ? '이제 열차 타고 할머니께 돌아가 봐!' : '기부 나무에 물 주는 거 잊지 마!']]; return [['여긴 착한 믹순 광장!', '순디 에디션은 북극곰을,\n스마일 그림 제품은 발달장애 작가들을 도와.', '립밤 하나에 보르네오 나무 한 그루를 심어.', '기부 나무에 물을 주면 도장을 줄게!']]; } },
+];
+const tagsEl = $('#tags');
+for (const n of NPCS) {
+  n.c = n.make(); const rot = faceTo(n.at[0], n.at[1], n.look[0], n.look[1]);
+  if (n.inside) { n.c.group.position.set(n.at[0], IN.y, n.at[1]); n.c.group.rotation.y = rot; scene.add(n.c.group); } else place(n.c.group, n.at[0], n.at[1], rot);
+  n.baseRot = rot; coll(n.at[0], n.at[1], 0.85, n.inside ? 1 : 0); n.near = false;
+  n.tag = document.createElement('div'); n.tag.className = 'tag glass'; n.tag.innerHTML = `<b>${L(n.name)}</b>${L(n.role)}<i>!</i>`; tagsEl.appendChild(n.tag);
+  n.headH = 2.6 * n.c.group.scale.x + (n.id === 'farm' ? 0.4 : 0) + (n.id === 'showroom' ? 0.5 : 0);
+  INTER.push({ x: n.at[0], z: n.at[1], r: 3.2, label: '💬 대화하기', npc: n, fn: () => { const [lines, done] = n.talk(); S.met[n.id] = true; n.tag.classList.add('met'); n.tag.querySelector('i').textContent = '✓'; doWave(n.c); doWave(soondy); camT.yaw += 0.6; say(n.name, lines, done); } });
+}
+
+/* ============ player ============ */
+const soondy = makeBear({ glb: true }); let accParts = [];
+function setAcc(a) { accParts.forEach(p => p.parent && p.parent.remove(p)); accParts = a === 'scarf' ? addScarf(soondy, 0x6cc25a) : a === 'bag' ? addBag(soondy) : []; }
+scene.add(soondy.group);
+const P = new THREE.Vector3(AX + 2, 0, 4); P.y = groundY(P.x, P.z);
+soondy.group.position.copy(P); soondy.group.rotation.y = faceTo(P.x, P.z, AX - 1, -3) + 2.4;
+const cam = { yaw: soondy.group.rotation.y + 0.5, pitch: 0.22, dist: 8 };
+const camT = { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist };
+let moveTarget = null, walkAcc = 0; const keys = {};
+
+/* ============ HUD ============ */
+const CHIPS = [['arctic', '① 북극'], ['harbor', '② 우도 항구'], ['farm', '③ 병풀밭'], ['lab', '④ 연구소'], ['showroom', '⑤ 팝업'], ['plaza', '⑥ 광장'], ['home', '⑦ 귀환']];
+const ZST = { arctic: 'ice', harbor: 'harbor', farm: 'farm', lab: 'lab', showroom: 'showroom', plaza: 'plaza' };
+const bar = $('#bar');
+for (const [id, label] of CHIPS) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = L(label); b.dataset.k = label; b.dataset.z = id; b.onclick = () => { if (id === 'home') { if (!allUdo()) return toast('⑥까지 스탬프를 모으면 열려요'); return travel('arctic'); } travel(id); }; bar.appendChild(b); }
+function quest() { // [text, target x, z]
+  const s = S.stamps, np = id => NPCS.find(n => n.id === id).at;
+  if (!s.ice) return ['🧊 얼음이 할머니와 대화', ...np('ice')];
+  if (!s.harbor) return S.zone === 'arctic' ? ['🚂 오로라 열차 타고 우도로', AX + 9, 5.2] : ['⚓ 해녀 순자 삼춘 찾기', ...np('harbor')];
+  if (!s.farm) return S.met.farm ? ['🌱 잡초 뽑기 게임 성공하기', 18, -35.5] : ['🌼 유채꽃길 지나 병풀밭으로', ...np('farm')];
+  if (!s.lab) return S.met.lab ? ['🌡️ 저온 추출 게임 성공하기', 62.6, -6] : ['⛰️ 우도봉 넘어 연구소로', ...np('lab')];
+  if (!s.showroom) return S.inside ? (S.met.showroom ? ['🧴 라인 존에서 제품 하나 살펴보기', IN.x - 10, -7] : ['🧴 큐레이터 믹과 대화', ...np('showroom')]) : ['🌊 해안길 따라 믹순 팝업으로', 57.6, 34];
+  if (!s.plaza) return S.inside ? ['🚪 밖으로 나가 광장으로', IN.x - BW + 1.2, 0] : S.met.plaza ? ['💧 기부 나무에 물 주기', PZ[0], PZ[1]] : ['🍊 귤밭 지나 착한 광장으로', ...np('plaza')];
+  if (!S.ended) return S.zone === 'arctic' ? ['🧊 할머니께 여행 이야기', ...np('ice')] : ['🚂 항구에서 북극행 열차 타기', -47, 6];
+  return ['✨ 여행 완료! 자유롭게 둘러보기'];
+}
+function updateHUD() {
+  $('#nS').textContent = Object.keys(S.stamps).length; $('#nL').textContent = S.leaves; $('#qt').textContent = L(quest()[0]);
+  for (const b of bar.children) { const z = b.dataset.z; b.classList.toggle('on', z === S.zone || (z === 'home' && S.ended && S.zone === 'arctic')); b.classList.toggle('done', !!(ZST[z] && S.stamps[ZST[z]]) || (z === 'home' && S.ended)); b.classList.toggle('lock', z === 'home' && !allUdo()); }
+}
+const gdEl = $('#gd'), gdA = gdEl.querySelector('b'), gdM = $('#gm');
+function updateGuide() { const q = quest(); if (q.length < 3 || (q[1] > 200) !== S.inside) { gdEl.style.display = 'none'; return; } gdEl.style.display = ''; const dx = q[1] - P.x, dz = q[2] - P.z; const ang = Math.atan2(dx, dz) - (cam.yaw + Math.PI); gdA.style.transform = `rotate(${ang * -1}rad)`; gdM.textContent = Math.round(Math.hypot(dx, dz)) + 'm'; }
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = L(m); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+function stamp(id) { if (S.stamps[id]) return; S.stamps[id] = true; const s = STAMPS.find(x => x[0] === id); toast(L('🎫 스탬프 획득 · {a}', { a: s[1] + ' ' + L(s[2]) })); const sp = $('#stampPop'); sp.innerHTML = `<span>${s[3]}</span>${s[1]} ${L(s[2])}`; sp.classList.remove('on'); void sp.offsetWidth; sp.classList.add('on'); doJump(soondy); fx(TEX.star, new THREE.Vector3(P.x, P.y + 2.4, P.z), { n: 14, spread: 1.2, vy: 2.5, size: 0.45, color: 0xffd65a }); updateHUD(); }
+
+/* ============ dialogue ============ */
+let dlg = null, current = null;
+function say(name, lines, done) { S.locked = true; moveTarget = null; dlg = { name: L(name), lines: lines.map(l => L(l)), i: 0, done, typing: false }; $('#dlg').classList.add('on'); $('#act').classList.remove('on'); current = null; showLine(); }
+function showLine() { const chars = Array.from(dlg.lines[dlg.i]); $('#dlgName').textContent = dlg.name; const el = $('#dlgText'); el.textContent = ''; el.style.whiteSpace = 'pre-line'; let k = 0; dlg.typing = true; clearInterval(dlg.timer); dlg.timer = setInterval(() => { k += 1; el.textContent = chars.slice(0, k).join(''); if (k >= chars.length) { clearInterval(dlg.timer); dlg.typing = false; } }, 18); $('#dlgNext').textContent = `${dlg.i + 1}/${dlg.lines.length} ${L(dlg.i === dlg.lines.length - 1 ? '닫기 ✕' : '다음 ▶')}`; }
+function nextLine() { if (!dlg) return; if (dlg.typing) { clearInterval(dlg.timer); $('#dlgText').textContent = dlg.lines[dlg.i]; dlg.typing = false; return; } dlg.i++; if (dlg.i >= dlg.lines.length) { const cb = dlg.done; dlg = null; $('#dlg').classList.remove('on'); S.locked = false; cb && cb(); } else showLine(); }
+$('#dlg').addEventListener('pointerdown', e => { e.stopPropagation(); nextLine(); });
+
+/* ============ modals ============ */
+let mgStop = null;
+function openModal(html) { if (mgStop) { mgStop(); mgStop = null; } $('#mBody').innerHTML = html; $('#modal').classList.add('on'); S.locked = true; moveTarget = null; current = null; $('#act').classList.remove('on'); }
+function closeModal() { if (mgStop) { mgStop(); mgStop = null; } $('#modal').classList.remove('on'); S.locked = !!dlg; }
+$('#mClose').onclick = closeModal;
+$('#modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') closeModal(); });
+function openProduct(pi, back) {
+  if (S.inside) stamp('showroom');
+  const p = PRODUCTS[pi], sec = (t, body) => `<div class="psec"><b>${L(t)}</b>${body}</div>`;
+  const line = TABLES.find(T => T.p.includes(pi)), others = [...new Set([...(line ? line.p : []), ...PRODUCTS.map((q, k) => k)])].filter(k => k !== pi).slice(0, 6);
+  openModal(`<div class="pd"><div class="pdArt" style="background:${p.c}33">${prodArt(pi, 210)}${p.step ? `<span class="pstep">${L('레이어링 {n}단계', { n: p.step })}</span>` : ''}</div><div class="pdInfo"><h2 style="margin:0">${L(p.n)}</h2><em>${p.en} · ${L(p.vol)}</em><p class="ptag">${L(p.tag)}</p></div></div>
+  ${sec('핵심 포인트', `<ul>${p.li.map(l => `<li>${L(l)}</li>`).join('')}</ul>`)}${sec('이런 피부에', `<p>${L(p.skin)}</p>`)}${sec('사용법', `<p>${L(p.use)}</p>`)}${sec('전성분', `<p>${L(p.ing)}</p>`)}
+  <div class="psec"><b>${L('함께 보기')}</b><div class="pmore">${others.map(k => `<button data-p="${k}">${prodArt(k, 64)}<span>${L(PRODUCTS[k].n)}</span></button>`).join('')}</div></div>
+  ${back !== undefined ? `<div class="btns"><button class="btn ghost" id="pBack">${L('← 테이블')}</button></div>` : ''}`);
+  const b = $('#pBack'); if (b) b.onclick = () => openTable(back);
+  document.querySelectorAll('.pmore button').forEach(c => c.onclick = () => openProduct(+c.dataset.p, back));
+  document.querySelector('#modal .sheet').scrollTop = 0;
+}
+function openTable(ti) {
+  const T = TABLES[ti];
+  openModal(`<h2>${L(T.t)}</h2><p class="note">${L(T.s)}</p><div class="cards">${T.p.map(pi => { const p = PRODUCTS[pi]; return `<button class="card" data-p="${pi}"><div class="cardArt" style="background:${p.c}33">${prodArt(pi, 120)}</div><h3>${L(p.n)}</h3><em>${p.en} · ${L(p.vol)}</em><p style="margin:0;font-size:13px;line-height:1.45">${L(p.tag)}</p></button>`; }).join('')}</div>`);
+  document.querySelectorAll('.card[data-p]').forEach(c => c.onclick = () => openProduct(+c.dataset.p, ti));
+}
+function openGallery() { openModal(`<h2>${L('Love yourself 갤러리')}</h2><p>${L('G_P')}</p><div class="art">${ART.map(a => `<img src="${a}" alt="">`).join('')}</div><p class="note">${L('G_N')}</p><div class="btns"><a class="btn" href="https://mixsoon.co.kr/board/event/8/" target="_blank" rel="noopener">${L('공식 사이트에서 작품 보기')}</a></div>`); }
+function openPassport() { openModal(`<h2>${L('🎫 {n}의 순수 여권', { n: S.nick })}</h2><p>${L('친구들을 만나면 도장이 찍혀요. 7개를 모아 북극으로 돌아가면 여행 완료!')}</p><div class="stamps">${STAMPS.map(s => `<div class="st ${S.stamps[s[0]] ? 'ok' : ''}"><span>${S.stamps[s[0]] ? s[3] : s[1]}</span>${L(s[2])}</div>`).join('')}</div>`); }
+let mapImg = null; const MB = { x0: -165, w: 275, z0: -80, h: 160 };
+function openMap() {
+  if (!mapImg) { const W = 330, H = 192, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); const img = x.createImageData(W, H); const col = new THREE.Color();
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const wx = MB.x0 + i / W * MB.w, wz = MB.z0 + j / H * MB.h, h = terrainH(wx, wz); if (h < 0) { const d = clamp(-h / 2.6, 0, 1); col.setRGB(lerp(.55, .2, d), lerp(.84, .55, d), lerp(.88, .75, d)); } else { groundColor(wx, wz, h, col); col.convertLinearToSRGB(); } const k = (j * W + i) * 4; img.data[k] = col.r * 255; img.data[k + 1] = col.g * 255; img.data[k + 2] = col.b * 255; img.data[k + 3] = 255; }
+    x.putImageData(img, 0, 0); mapImg = c.toDataURL(); }
+  const u = x => (x - MB.x0) / MB.w * 100, v = z => (z - MB.z0) / MB.h * 100; const mx = S.inside ? 50 : P.x, mz = S.inside ? 34 : P.z;
+  openModal(`<h2>${L('🗺️ 순디 여행 지도')}</h2><p class="note">${L('장소를 누르면 날아가요. 🔭는 전망 포인트예요.')}</p><div id="mapWrap"><img id="mapC" src="${mapImg}">${VIEWS.map(w => `<span class="mk v" style="left:${u(w.x)}%;top:${v(w.z)}%">🔭</span>`).join('')}${Object.entries(ZONES).map(([id, z]) => `<button class="mk" data-z="${id}" style="left:${u(z.look[0])}%;top:${v(z.look[1])}%">${L(z.name)}</button>`).join('')}<div id="me" style="left:${u(mx)}%;top:${v(mz)}%"></div></div>`);
+  document.querySelectorAll('.mk[data-z]').forEach(b => b.onclick = () => { closeModal(); travel(b.dataset.z); });
+}
+$('#bStamp').onclick = openPassport; $('#bMap').onclick = openMap;
+$('#bLeaf').onclick = () => { // turn the camera toward the nearest golden leaf
+  let best = null, bd = 1e9; for (const g of LEAVES) { if (g.userData.got) continue; const d = Math.hypot(g.position.x - P.x, g.position.z - P.z); if (d < bd) { bd = d; best = g; } }
+  if (!best) return toast('황금 잎을 모두 모았어! ✨'); if (S.inside || P.x < -90) return toast('황금 잎은 우도 길 위에 있어 ✨');
+  camT.yaw = Math.atan2(-(best.position.x - P.x), -(best.position.z - P.z)); toast(L('✨ 가장 가까운 황금 잎: {d}m 앞 빛기둥', { d: Math.round(bd) }));
+};
+
+/* ============ mini-games ============ */
+const WEED = '<svg viewBox="0 0 40 40" width="36" height="36"><g fill="none" stroke="#6b7f2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 37V19"/><path d="M20 31 9 27l3-4-7-3"/><path d="M20 31l11-4-3-4 7-3"/><path d="M20 25 11 17l4-2-5-6"/><path d="M20 25l9-8-4-2 5-6"/></g><circle cx="20" cy="10" r="6" fill="#f4d43e"/><circle cx="20" cy="10" r="2.4" fill="#c9981a"/></svg>';
+const LEAF = '<svg viewBox="0 0 40 40" width="36" height="36"><path d="M20 38V24" stroke="#3f8f4a" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="14" r="11.5" fill="#5cb553" stroke="#3f8f4a" stroke-width="1.6"/><path d="M20 14 17 25.2h6Z" fill="#3f8f4a"/><path d="M20 14 12 8M20 14l8-6M20 14V4.5" stroke="#3f8f4a" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>';
+const ico = (svg, n) => svg.replace(/width="36" height="36"/, `width="${n}" height="${n}" style="vertical-align:middle"`);
+function gameEnd(win, id, title, text, retry, extra) {
+  if (mgStop) { mgStop(); mgStop = null; }
+  $('#mBody').innerHTML = `<div class="center"><h2>${L(title)}</h2><p>${L(text)}</p><div class="btns"><button class="btn${extra ? ' ghost' : ''}" id="gOk">${L(win ? '좋아!' : '다시 도전')}</button>${extra ? `<button class="btn" id="gEx">${L(extra.label)}</button>` : ''}</div></div>`;
+  if (extra) $('#gEx').onclick = () => { closeModal(); stamp(id); updateHUD(); setTimeout(extra.fn, 1300); };
+  $('#gOk').onclick = win ? () => { closeModal(); stamp(id); updateHUD(); } : retry;
+}
+function gameWeed() { // pull weeds by hand instead of spraying; don't pull the centella
+  let got = 0, lives = 3, time = 25; const GOAL = 12;
+  openModal(`<h2>${L('🌱 손으로 잡초 뽑기')}</h2><p>${L('농약 대신 손으로! 잡초(🌾)만 뽑고 병풀(🌿)은 지켜 주세요.').replace('🌾', ico(WEED, 22)).replace('🌿', ico(LEAF, 22))}</p><p class="center"><b id="gS">0</b>/${GOAL} · ❤️ <b id="gL">3</b> · <b id="gT">${time}</b>${L('초')}</p><div class="grid">${`<button class="cell leaf">${LEAF}</button>`.repeat(16)}</div>`);
+  const cells = [...document.querySelectorAll('.cell')];
+  const lose = () => gameEnd(false, 'farm', '앗, 다시 해 볼까?', '잡초만 골라서 뽑아 보자. 병풀은 소중하니까!', gameWeed);
+  cells.forEach(c => c.onpointerdown = () => {
+    if (c.classList.contains('weed')) { c.classList.remove('weed'); c.innerHTML = LEAF; $('#gS').textContent = ++got; if (got >= GOAL) gameEnd(true, 'farm', '흙이 건강해졌어! 🌱', '농약 없이 지킨 밭은 이웃 밭의 흙까지 지켜 줘요.'); }
+    else { c.classList.add('oops'); setTimeout(() => c.classList.remove('oops'), 300); $('#gL').textContent = --lives; if (lives <= 0) lose(); }
+  });
+  const pop = setInterval(() => { const free = cells.filter(c => !c.classList.contains('weed')); const c = free[Math.random() * free.length | 0]; if (!c) return; c.classList.add('weed'); c.innerHTML = WEED; setTimeout(() => { if (c.classList.contains('weed')) { c.classList.remove('weed'); c.innerHTML = LEAF; } }, 1700); }, 560);
+  const tick = setInterval(() => { time--; const t = $('#gT'); if (t) t.textContent = time; if (time <= 0) lose(); }, 1000);
+  mgStop = () => { clearInterval(pop); clearInterval(tick); };
+}
+function gameTemp() { // keep the extractor under 50℃ for the whole 72 hours
+  let temp = 42, prog = 0, cool = false, over = 0, surge = 0;
+  openModal(`<h2>${L('🌡️ 저온 추출 도전')}</h2><p>${L('빨간 선(50℃)을 넘기지 말고 72시간을 채워요. 버튼을 꾹 누르면 식어요.')}</p><div class="gauge"><div id="tBar"></div><span id="tMark"></span></div><p class="center"><b id="tV">42</b>℃ · ${L('추출')} <b id="tP">0</b>/72${L('시간')} · 🔥 <b id="tO">0</b>/3</p><div class="prog"><div id="tProg"></div></div><div class="btns"><button class="btn" id="tC">${L('❄️ 꾹 눌러 식히기')}</button></div>`);
+  const b = $('#tC'); b.onpointerdown = e => { cool = true; e.preventDefault(); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => cool = false;
+  let wasOver = false;
+  const iv = setInterval(() => {
+    if (Math.random() < 0.03) surge = 8; surge = Math.max(0, surge - 1);
+    temp = clamp(temp + (cool ? -1.6 : 0.5 + Math.random() * 0.9) + (surge ? 0.7 : 0), 20, 60);
+    const isOver = temp > 50; if (isOver && !wasOver) over++; wasOver = isOver;
+    if (!isOver) prog += temp >= 35 ? 1.0 : 0.25;
+    $('#tBar').style.width = (temp - 20) / 40 * 100 + '%'; $('#tBar').style.background = isOver ? '#e2504a' : temp < 35 ? '#9ad7f0' : '#58c7a0';
+    $('#tV').textContent = Math.round(temp); $('#tO').textContent = over; $('#tP').textContent = Math.min(72, Math.floor(prog)); $('#tProg').style.width = Math.min(100, prog / 72 * 100) + '%';
+    if (over >= 3) gameEnd(false, 'lab', '앗, 너무 뜨거웠어!', '50℃를 세 번 넘기면 성분이 망가져요. 천천히 다시 해 봐요.', gameTemp);
+    else if (prog >= 72) gameEnd(true, 'lab', '72시간 추출 완료! 🧪', '끓이지 않아서 병풀의 좋은 성분이 그대로 살아 있어요.', null, { label: '🧴 팝업으로 바로 가기', fn: () => travel('showroom') });
+  }, 100);
+  mgStop = () => clearInterval(iv);
+}
+
+/* ============ actions ============ */
+function waterTree() { const first = !S.stamps.plaza; if (first) stamp('plaza'); S.waters++; treeGrow = Math.min(1.35, treeGrow + 0.05); fx(TEX.heart, new THREE.Vector3(PZ[0], 4.6, PZ[1]), { n: 7, spread: 2, vy: 1.8, vx: -1.5, drift: -2.5, life: 3.2, size: 0.55, color: 0xff8fb0 }); fx(TEX.halo, new THREE.Vector3(PZ[0], 4.2, PZ[1]), { n: 6, spread: 2.4, vy: 1, life: 1.4, size: 0.9, color: 0x9fe8ff }); if (!first) toast(L('마음 한 조각이 북극으로 날아갔어 ❄️ ({n})', { n: S.waters })); }
+let endT = -1;
+function ending() {
+  S.ended = true; endT = 0; updateHUD(); doJump(soondy);
+  fx(TEX.star, new THREE.Vector3(P.x, P.y + 1, P.z), { n: 30, spread: 6, vy: 3, life: 2.6, size: 0.5, color: 0xcff4ff });
+  setTimeout(() => { openModal(`<div class="center"><h2>${L('⑦ 순디, 집에 돌아오다')}</h2><p>${L('{n} 님과 순디가 도장 7개를 모두 모았어요.', { n: S.nick })}</p><div class="coupon">SOONDY-PURE</div><p class="note">${L('완주 쿠폰 자리 (데모 코드예요)')}</p><div class="btns"><button class="btn ghost" id="again">${L('계속 둘러보기')}</button><a class="btn" href="${STORE()}" target="_blank" rel="noopener">${L('믹순 공식몰 가기')}</a></div></div>`); $('#again').onclick = closeModal; }, 2400);
+}
+function lookAround(cap) { S.cine = { t: 0, dur: 9, yaw0: camT.yaw, dist: camT.dist, pitch: camT.pitch }; S.locked = true; moveTarget = null; current = null; $('#act').classList.remove('on'); const f = $('#fly'); f.innerHTML = cap + '<br><small style="font-family:Gowun Dodum;color:#5d6b63">' + L('화면을 누르면 돌아가요') + '</small>'; f.classList.add('on'); doWave(soondy); }
+function endCine() { const c = S.cine; if (!c) return; S.cine = null; camT.dist = c.dist; camT.pitch = c.pitch; S.locked = false; $('#fly').classList.remove('on'); }
+
+/* ============ travel: camera flight outside, soft fade for the interior ============ */
+const _look = new THREE.Vector3(), _camTo = new THREE.Vector3(), _v = new THREE.Vector3();
+function camDesired(out, p, yaw, pitch, dist) { const hd = dist * Math.cos(pitch); return out.set(p.x + Math.sin(yaw) * hd, p.y + 1.2 + dist * Math.sin(pitch), p.z + Math.cos(yaw) * hd); }
+function tp(x, z, lx, lz) { P.set(x, 0, z); P.y = groundY(x, z); const yaw = Math.atan2(-(lx - x), -(lz - z)); cam.yaw = camT.yaw = yaw; soondy.group.rotation.y = yaw + Math.PI; soondy.group.position.copy(P); camDesired(camera.position, P, cam.yaw, cam.pitch, cam.dist); moveTarget = null; }
+function fade(cb, label) { S.locked = true; const f = $('#fade'); f.textContent = L(label || ''); f.classList.add('on'); setTimeout(() => { cb(); applyEnv(1); setTimeout(() => { f.classList.remove('on'); S.locked = !!dlg; updateHUD(); }, 260); }, 500); }
+// inside the pop-up the camera becomes an isometric "booth render" view: long lens, fixed 45° angle, whole stand in frame
+const ISO_FOV = 22;
+function isoFit() { const v = THREE.MathUtils.degToRad(ISO_FOV) / 2, h = Math.atan(Math.tan(v) * camera.aspect); return Math.max(26 / Math.tan(h), 17 / Math.tan(v)); }
+function isoDist() { return camera.aspect < 1 ? isoFit() * 0.62 : isoFit(); }
+function setLens(f) { camera.fov = f; camera.updateProjectionMatrix(); }
+function enterShop() { fade(() => { S.inside = true; setLens(ISO_FOV); tp(IN.x - BW + 3, 0, IN.x, 0); cam.yaw = camT.yaw = -Math.PI / 4; cam.pitch = camT.pitch = 0.6; cam.dist = camT.dist = isoDist(); soondy.group.rotation.y = Math.PI / 2; isoTarget(_look); camDesired(camera.position, _look, cam.yaw, cam.pitch, cam.dist); }, '믹순 팝업 스토어'); }
+function isoTarget(out) { const m = clamp(1.25 - cam.dist / isoFit(), 0.12, 0.9); return out.set(lerp(IN.x, P.x, m), IN.y + 0.4, lerp(IN.z, P.z, m)); }
+function exitShop(to) { fade(() => { S.inside = false; setLens(48); cam.dist = camT.dist = 11.5; cam.pitch = camT.pitch = 0.38; const z = typeof to === 'string' ? ZONES[to] : null; if (z) tp(z.spawn[0], z.spawn[1], z.look[0], z.look[1]); else tp(59.5, 33.2, 58.6, 22); }, typeof to === 'string' ? ZONES[to].name : '우도'); }
+function startRide(toArctic, then) { S.ride = { t: 0, dur: 11, to: toArctic, then }; S.locked = true; moveTarget = null; current = null; $('#act').classList.remove('on'); doJump(soondy); const f = $('#fly'); f.textContent = L(toArctic ? '🚂 오로라 열차 타고 북극으로…' : '🚂 오로라 열차 타고 우도로…'); f.classList.add('on'); }
+function updateRide(dt, t) {
+  const r = S.ride; r.t += dt; const k = clamp(r.t / r.dur, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, sp = Math.sin(k * Math.PI), sg = r.to ? -1 : 1, dx = TR_D.x * sg, dz = TR_D.z * sg;
+  placeTrain(r.to ? 1 - e : e, r.to); TRAIN.position.y += Math.sin(t * 9) * 0.02 * sp;
+  P.set(TRAIN.position.x - dx * 6.1 * TR_SC, TRAIN.position.y + 0.89 * TR_SC, TRAIN.position.z - dz * 6.1 * TR_SC);
+  soondy.group.position.copy(P); soondy.group.rotation.y = lerpAngle(soondy.group.rotation.y, Math.atan2(dx, dz) + 0.9 * sg, 1 - Math.exp(-4 * dt));
+  if (Math.random() < dt * 0.6) doWave(soondy);
+  if (Math.random() < dt * 9 * sp) fx(TEX.halo, new THREE.Vector3(TRAIN.position.x - dx * 1.5, TRAIN.position.y + 4.6, TRAIN.position.z - dz * 1.5), { n: 1, spread: 0.3, vy: 1.4, vx: -dx * 2, life: 1.4, size: 1.1 });
+  const lead = lerp(11, -7, k); _camTo.set(TRAIN.position.x + dx * lead, TRAIN.position.y + 4.5 + 2.5 * sp, TRAIN.position.z + (innerWidth < innerHeight ? 30 : 20) - 3 * sp);
+  camera.position.lerp(_camTo, 1 - Math.exp(-3 * dt)); _look.set(TRAIN.position.x - dx * 3.5, TRAIN.position.y + 2, TRAIN.position.z - dz * 3.5); camera.lookAt(_look);
+  if (k >= 1) { S.ride = null; S.locked = false; $('#fly').classList.remove('on'); const [x, z] = r.to ? [AX + 9, 5.2] : [-47, 6.2]; P.set(x, groundY(x, z), z); soondy.group.position.copy(P); doJump(soondy); cam.yaw = camT.yaw = Math.atan2(camera.position.x - P.x, camera.position.z - P.z); updateHUD(); if (r.then) setTimeout(() => travel(r.then), 700); }
+}
+let flight = null;
+function travel(id) {
+  if (S.flying || (S.locked && !S.intro)) return;
+  if (S.inside) return exitShop(id === 'showroom' ? undefined : id);
+  const z = ZONES[id], cross = (id === 'arctic') !== (P.x < -90), sx = z.spawn[0], sz = z.spawn[1];
+  if (cross) return startRide(id === 'arctic', id === 'arctic' || id === 'harbor' ? null : id);
+  const dist = Math.hypot(sx - P.x, sz - P.z);
+  flight = { t: 0, dur: cross ? 3.6 : clamp(1.6 + dist / 45, 1.8, 3), from: camera.position.clone(), fromLook: new THREE.Vector3(P.x, P.y + 1.3, P.z), to: new THREE.Vector3(sx, groundY(sx, sz), sz), yaw: Math.atan2(-(z.look[0] - sx), -(z.look[1] - sz)), swapped: false, lift: cross ? 60 : clamp(dist * 0.5, 14, 34) };
+  S.flying = true; moveTarget = null;
+  const f = $('#fly'); f.textContent = cross ? L(id === 'arctic' ? '🚂 오로라 열차 타고 북극으로…' : '🚂 오로라 열차 타고 우도로…') : L('🐾 {z}(으)로 이동 중…', { z: L(z.name) }); f.classList.add('on');
+}
+function updateFlight(dt) {
+  const F = flight; F.t += dt; const k = clamp(F.t / F.dur, 0, 1), e = ease(k);
+  if (!F.swapped && k >= 0.5) { F.swapped = true; P.copy(F.to); soondy.group.position.copy(P); soondy.group.rotation.y = F.yaw + Math.PI; cam.yaw = F.yaw; }
+  camDesired(_camTo, F.to, F.yaw, cam.pitch, cam.dist);
+  const lift = Math.sin(k * Math.PI) * F.lift;
+  camera.position.lerpVectors(F.from, _camTo, e); camera.position.y += lift;
+  _look.set(F.to.x, F.to.y + 1.3, F.to.z).lerpVectors(F.fromLook, _look, e); _look.y += lift * 0.25; camera.lookAt(_look);
+  if (k >= 1) { flight = null; S.flying = false; $('#fly').classList.remove('on'); updateHUD(); }
+}
+function audit() { // QA: is anything standing between a visitor and each sign / NPC?
+  scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(); rc.camera = camera; const out = [];
+  const within = (o, g) => { for (; o; o = o.parent) if (o === g) return true; return false; };
+  const test = (name, g, c, ry, pts, inside) => { const hits = {}; let n = 0;
+    for (const d of [3.5, 6, 9]) for (const a of [-0.6, -0.3, 0, 0.3, 0.6]) { const ex = c.x + Math.sin(ry + a) * d, ez = c.z + Math.cos(ry + a) * d; S.inside = inside; const ok = walkable(ex, ez), gy = groundY(ex, ez); S.inside = false; if (!ok) continue;
+      for (const eh of [1.8, 3.6]) { const eye = new THREE.Vector3(ex, gy + eh, ez); for (const t of pts) { n++; const dir = t.clone().sub(eye), L = dir.length(); rc.set(eye, dir.normalize()); rc.far = L - 0.25; const h = rc.intersectObjects(scene.children, true).find(h => !h.object.isSprite && !h.object.isPoints && !within(h.object, g) && h.object !== water && h.object.material !== auroraMat && !(h.object.material && h.object.material.transparent && h.object.material.opacity < 0.4)); if (h) { const k = (h.object === terrain ? 'terrain' : h.object.geometry.type + (h.object.isInstancedMesh ? '[inst]' : '')) + '@' + h.point.x.toFixed(0) + ',' + h.point.y.toFixed(0) + ',' + h.point.z.toFixed(0); hits[k] = (hits[k] || 0) + 1; } } } }
+    const bad = Object.entries(hits).filter(([, v]) => v / n > 0.04).map(([k, v]) => k + ' ' + Math.round(v / n * 100) + '%'); if (bad.length) out.push(name + ' (' + c.x.toFixed(0) + ',' + c.z.toFixed(0) + '): ' + bad.join(' | ')); };
+  for (const g of SIGNS) { if (g.parent !== scene) continue; const u = g.userData.sign, c = g.position.clone(); c.y += u.cy; const pts = [[0, 0], [-0.35, 0.25], [0.35, 0.25], [-0.35, -0.25], [0.35, -0.25]].map(([a, b]) => g.localToWorld(new THREE.Vector3(a * u.w, u.cy + b * u.h, 0.07))); test('SIGN ' + u.title, g, c, g.rotation.y, pts, false); }
+  for (const n of NPCS) { const g = n.c.group, c = g.position.clone(); c.y += 1.2 * g.scale.x; const pts = [1.9, 1.2, 0.5].map(y => new THREE.Vector3(c.x, g.position.y + y * g.scale.x, c.z)); for (const ry of [n.baseRot, n.baseRot + 1.2, n.baseRot - 1.2]) test('NPC ' + n.name + ' ' + ry.toFixed(1), g, c, ry, pts, !!n.inside); }
+  console.log('AUDIT ' + SIGNS.length + ' signs\n' + out.join('\n')); return out;
+}
+window.__soondy = { isoFit, cam, camT, audit, placeTrain, startRide, setLang: l => { LANG = l; applyLang(); }, tp: id => { const z = ZONES[id]; tp(z.spawn[0], z.spawn[1], z.look[0], z.look[1]); envK = P.x < -90 ? 1 : 0; }, at: (x, z, lx, lz) => { tp(x, z, lx, lz); envK = 0; }, enterShop, travel, lookAround, S, P, terrainH, walkable };
+
+/* ============ input ============ */
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys[e.code] = true; if (['KeyE', 'Enter'].includes(e.code)) { if (dlg) nextLine(); else if (!S.locked && current) current.fn(); e.preventDefault(); } if (e.code === 'Space') { if (dlg) nextLine(); else if (!S.locked) doJump(soondy); e.preventDefault(); } if (e.code === 'KeyF' && !S.locked) greet(); if (e.code === 'Escape') { closeModal(); endCine(); } });
+addEventListener('keyup', e => { keys[e.code] = false; });
+function greet() { doWave(soondy); fx(TEX.heart, new THREE.Vector3(P.x, P.y + 2.5, P.z), { n: 3, spread: 0.6, vy: 1.2, life: 1.2, size: 0.35, color: 0xff8fb0 }); for (const n of NPCS) if (Math.hypot(P.x - n.at[0], P.z - n.at[1]) < 9) setTimeout(() => doWave(n.c), 350); }
+$('#bWave').onclick = () => { if (!S.locked) greet(); }; $('#bJump').onclick = () => { if (!S.locked) doJump(soondy); };
+const ptrs = new Map(); let tap = null, pinch = 0;
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 1) tap = { x: e.clientX, y: e.clientY, t: performance.now(), m: 0 }; else { tap = null; const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1) { if (!S.cine) { camT.yaw -= dx * 0.006; camT.pitch = clamp(camT.pitch + dy * 0.004, 0.12, 1.1); } if (tap) tap.m += Math.abs(dx) + Math.abs(dy); }
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch && !S.cine) camT.dist = clamp(camT.dist * pinch / d, S.inside ? 34 : 5, S.inside ? isoFit() * 1.1 : 24); pinch = d; }
+});
+const pUp = e => { if (tap && ptrs.size === 1 && tap.m < 8 && performance.now() - tap.t < 350) onTap(e.clientX, e.clientY); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; tap = null; };
+canvas.addEventListener('pointerup', pUp); canvas.addEventListener('pointercancel', pUp);
+canvas.addEventListener('wheel', e => { if (!S.cine) camT.dist = clamp(camT.dist * (1 + e.deltaY * 0.001), S.inside ? 34 : 5, S.inside ? isoFit() * 1.1 : 24); }, { passive: true });
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function onTap(x, y) {
+  if (S.cine) return endCine();
+  if (S.locked || S.flying || S.intro) return;
+  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  if (S.inside) { const h = ray.intersectObjects(PICK, true)[0]; if (h) { let o = h.object; while (o && o.userData.pi === undefined) o = o.parent; if (o) return openProduct(o.userData.pi); } }
+  for (const n of NPCS) { if (!!n.inside !== S.inside) continue; if (ray.intersectObject(n.c.group, true).length) { moveTarget = new THREE.Vector3(n.at[0], 0, n.at[1]); moveTarget.npc = n; return; } }
+  const hit = ray.intersectObject(S.inside ? floorIn : terrain)[0]; if (hit && walkable(hit.point.x, hit.point.z)) { moveTarget = hit.point.clone(); fx(TEX.halo, hit.point.clone().setY(groundY(hit.point.x, hit.point.z) + 0.2), { n: 3, spread: 0.3, vy: 0.4, life: 0.6, size: 0.7 }); }
+}
+const joy = $('#joy'), knob = $('#knob'); let joyId = null, jx = 0, jy = 0;
+function moveJoy(e) { const r = joy.getBoundingClientRect(); let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const m = r.width / 2 - 12, l = Math.hypot(dx, dy); if (l > m) { dx *= m / l; dy *= m / l; } knob.style.transform = `translate(${dx}px,${dy}px)`; jx = dx / m; jy = dy / m; }
+joy.addEventListener('pointerdown', e => { joyId = e.pointerId; joy.setPointerCapture(e.pointerId); moveJoy(e); e.stopPropagation(); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) moveJoy(e); });
+const jEnd = e => { if (e.pointerId !== joyId) return; joyId = null; jx = jy = 0; knob.style.transform = ''; };
+joy.addEventListener('pointerup', jEnd); joy.addEventListener('pointercancel', jEnd);
+$('#act').onclick = () => { if (current && !S.locked) current.fn(); };
+
+/* ============ per-frame updates ============ */
+function pushOut(p) {
+  const k = S.inside ? 1 : 0;
+  for (const c of COLL[k]) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + 0.45; if (d < m && d > 1e-4) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; } }
+  for (const r of RECTS[k]) { const a = p.x - (r.x0 - 0.45), b = (r.x1 + 0.45) - p.x, c = p.z - (r.z0 - 0.45), d = (r.z1 + 0.45) - p.z; if (a > 0 && b > 0 && c > 0 && d > 0) { const m = Math.min(a, b, c, d); if (m === a) p.x = r.x0 - 0.45; else if (m === b) p.x = r.x1 + 0.45; else if (m === c) p.z = r.z0 - 0.45; else p.z = r.z1 + 0.45; } }
+}
+let speed = 0;
+function updatePlayer(dt, t) {
+  if (S.ride) { speed = 0; animChar(soondy, 0, dt, t); return; }
+  let f = 0, r = 0;
+  if (!S.locked && !S.flying && !S.intro) { if (keys.KeyW || keys.ArrowUp) f += 1; if (keys.KeyS || keys.ArrowDown) f -= 1; if (keys.KeyD || keys.ArrowRight) r += 1; if (keys.KeyA || keys.ArrowLeft) r -= 1; f += -jy; r += jx; }
+  let mx = 0, mz = 0; const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+  if (Math.abs(f) + Math.abs(r) > 0.08) { moveTarget = null; mx = -sy * f + cy * r; mz = -cy * f - sy * r; }
+  else if (moveTarget && !S.locked && !S.flying) { const dx = moveTarget.x - P.x, dz = moveTarget.z - P.z, d = Math.hypot(dx, dz), stop = moveTarget.npc ? 2.4 : 0.25; if (d < stop) { const n = moveTarget.npc; moveTarget = null; if (n) INTER.find(i => i.npc === n).fn(); } else { mx = dx / d; mz = dz / d; } }
+  const l = Math.min(1, Math.hypot(mx, mz));
+  speed = lerp(speed, l, 1 - Math.exp(-10 * dt));
+  if (l > 0.01) { const n = Math.hypot(mx, mz); soondy.group.rotation.y = lerpAngle(soondy.group.rotation.y, Math.atan2(mx / n, mz / n), 1 - Math.exp(-12 * dt)); }
+  if (speed > 0.01) {
+    const hx = Math.sin(soondy.group.rotation.y), hz = Math.cos(soondy.group.rotation.y);
+    // steep climbs slow Soondy down, so the zigzag path really is the easy way up
+    const slope = S.inside ? 0 : (terrainH(P.x + hx * 0.8, P.z + hz * 0.8) - terrainH(P.x, P.z)) / 0.8;
+    const step = 6.4 * speed * dt * clamp(1 - (slope - 0.3) * 1.7, 0.42, 1), nx = P.x + hx * step, nz = P.z + hz * step, px = P.x, pz = P.z;
+    if (walkable(nx, nz)) { P.x = nx; P.z = nz; } else if (walkable(nx, P.z)) P.x = nx; else if (walkable(P.x, nz)) P.z = nz; else moveTarget = null;
+    pushOut(P); if (moveTarget && Math.hypot(P.x - px, P.z - pz) < step * 0.15) moveTarget = null;
+    walkAcc += step; if (walkAcc > 0.9) { walkAcc = 0; if (!S.inside) { const arc = P.x < -90; fx(arc ? TEX.halo : TEX.sprout, new THREE.Vector3(P.x, P.y + 0.15, P.z), { n: 1, spread: 0.3, vy: 0.25, life: 1.3, size: arc ? 0.5 : 0.38 }); } }
+  }
+  P.y = lerp(P.y, groundY(P.x, P.z), 1 - Math.exp(-16 * dt));
+  if (!S.flying || flight.swapped) soondy.group.position.copy(P);
+  animChar(soondy, speed, dt, t);
+}
+function updateCamera(dt, t) {
+  if (S.ride) { updateRide(dt, t); return; }
+  if (S.intro) camT.yaw = soondy.group.rotation.y + Math.sin(t * 0.25) * 0.6;
+  if (S.cine) { const c = S.cine; c.t += dt; const k = Math.min(1, c.t / c.dur); camT.yaw = c.yaw0 + ease(k) * Math.PI * 2; camT.dist = 24; camT.pitch = 0.34; if (k >= 1) endCine(); }
+  const k = 1 - Math.exp(-7 * dt);
+  cam.yaw = S.cine ? lerp(cam.yaw, camT.yaw, k) : lerpAngle(cam.yaw, camT.yaw, k); cam.pitch = lerp(cam.pitch, camT.pitch, k); cam.dist = lerp(cam.dist, S.intro ? 8 : camT.dist, k * 0.6);
+  if (S.flying) { updateFlight(dt); camT.yaw = cam.yaw; return; }
+  if (S.inside) { isoTarget(_look); camDesired(_camTo, _look, cam.yaw, clamp(cam.pitch, 0.35, 1.1), cam.dist); camera.position.lerp(_camTo, 1 - Math.exp(-6 * dt)); _look.y += 1.2; camera.lookAt(_look); return; }
+  camDesired(_camTo, P, cam.yaw, cam.pitch, cam.dist);
+  if (!S.inside) { // keep line of sight over hills
+    const ly = P.y + 1.3; let need = _camTo.y;
+    for (let i = 1; i <= 10; i++) { const f = i / 10, h = terrainH(lerp(P.x, _camTo.x, f), lerp(P.z, _camTo.z, f)) + 0.7, yAt = lerp(ly, _camTo.y, f); if (yAt < h) need = Math.max(need, ly + (h - ly) / f); }
+    _camTo.y = need;
+  }
+  camera.position.lerp(_camTo, 1 - Math.exp(-9 * dt));
+  if (!S.inside) { const gy = terrainH(camera.position.x, camera.position.z) + 0.9; if (camera.position.y < gy) camera.position.y = gy; }
+  _look.set(P.x, P.y + (S.intro ? (innerWidth < 700 ? -0.25 : 0.7) : 1.3), P.z); camera.lookAt(_look);
+}
+function updateNPCs(dt, t) {
+  for (const n of NPCS) {
+    const d = Math.hypot(P.x - n.at[0], P.z - n.at[1]), here = !!n.inside === S.inside;
+    if (d < 60 && here) {
+      n.c.group.rotation.y = lerpAngle(n.c.group.rotation.y, d < 7 ? faceTo(n.at[0], n.at[1], P.x, P.z) : n.baseRot, 1 - Math.exp(-4 * dt));
+      if (d < 6.5 && !n.near && !S.intro) doWave(n.c); n.near = d < 6.5;
+      animChar(n.c, 0, dt, t + n.at[0]);
+    }
+    _v.set(n.at[0], n.c.group.position.y + n.headH, n.at[1]).project(camera);
+    const vis = here && _v.z < 1 && d < 20 && !S.intro && !S.cine && !S.ride;
+    n.tag.style.opacity = vis ? 1 : 0;
+    if (vis) n.tag.style.transform = `translate(-50%,-100%) translate(${(_v.x * 0.5 + 0.5) * innerWidth}px,${(-_v.y * 0.5 + 0.5) * innerHeight}px)`;
+  }
+  animChar(S.inside ? window.__statue2 : window.__statue, 0, dt, t);
+}
+function updateInteract() {
+  let best = null, bd = 1e9;
+  if (!S.locked && !S.flying && !S.intro) for (const it of INTER) { const d = Math.hypot(P.x - it.x, P.z - it.z); if (d < it.r && d - (it.npc ? 1 : 0) < bd) { bd = d - (it.npc ? 1 : 0); best = it; } }
+  if (best !== current) { current = best; const a = $('#act'); if (best) { a.textContent = LL(best.label); a.classList.add('on'); } else a.classList.remove('on'); }
+}
+function updateLeaves(dt, t) {
+  if (S.inside) return;
+  for (const g of LEAVES) { if (g.userData.got) continue; const u = g.userData; u.leaf.rotation.y += dt * 2; g.position.y = u.by + Math.sin(t * 2 + g.position.x) * 0.18; u.beam.material.opacity = 0.55 + Math.sin(t * 3 + g.position.z) * 0.2;
+    if (Math.hypot(P.x - g.position.x, P.z - g.position.z) < 1.5) { u.got = true; g.visible = false; S.leaves++; fx(TEX.star, g.position, { n: 10, spread: 0.8, vy: 2.2, life: 1.2, size: 0.45, color: 0xffd65a }); toast(S.leaves >= LEAVES.length ? '황금 잎을 모두 모았어! ✨' : L('✨ 황금 병풀잎 +1 ({a}/{b})', { a: S.leaves, b: LEAVES.length })); updateHUD(); } }
+}
+const DAYW = { deep: new THREE.Color(0x1b7aa6), sh: new THREE.Color(0x63d0d3) }, DUSKW = { deep: new THREE.Color(0x203f6c), sh: new THREE.Color(0x7fb4d4) };
+const sunDay = new THREE.Color(0xfff0d8), sunDusk = new THREE.Color(0xffc2b0);
+let envK = 1;
+function applyEnv(snap) {
+  if (S.inside) { skyU.top.value.copy(SKY.room); skyU.hor.value.copy(SKY.room); scene.fog.color.copy(SKY.room); scene.fog.near = 500; scene.fog.far = 1400; sun.intensity = 2.3; sun.color.copy(sunDay); hemi.intensity = 1.2; return; }
+  if (snap) envK = smooth(-70, -98, P.x);
+  scene.fog.near = 90; scene.fog.far = 330;
+  skyU.top.value.lerpColors(SKY.dayTop, SKY.duskTop, envK); skyU.hor.value.lerpColors(SKY.dayHor, SKY.duskHor, envK); scene.fog.color.copy(skyU.hor.value);
+  waterU.uDeep.value.lerpColors(DAYW.deep, DUSKW.deep, envK); waterU.uShallow.value.lerpColors(DAYW.sh, DUSKW.sh, envK);
+  sun.intensity = lerp(2.4, 1.5, envK); sun.color.lerpColors(sunDay, sunDusk, envK); hemi.intensity = lerp(1.0, 1.05, envK);
+}
+function updateEnv(dt, t) {
+  if (!S.inside) envK = lerp(envK, smooth(-70, -98, S.flying ? camera.position.x : P.x), 1 - Math.exp(-2.5 * dt));
+  applyEnv(0);
+  auroraMat.uniforms.uA.value = lerp(0.12, 0.85, envK) + (S.ended ? 0.25 : 0); auroraMat.uniforms.uTime.value = t; waterU.uTime.value = t; WIND.value = t;
+  snow.visible = envK > 0.02 && !S.inside;
+  if (snow.visible) { const sp = snowGeo.attributes.position.array; for (let i = 0; i < SN; i++) { sp[i * 3 + 1] -= dt * (1.2 + (i % 5) * 0.2); sp[i * 3] += Math.sin(t + i) * dt * 0.3; if (sp[i * 3 + 1] < 0) sp[i * 3 + 1] = 30; } snowGeo.attributes.position.needsUpdate = true; snow.material.opacity = envK; }
+  for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 140) c.position.x = -200; }
+  for (const h of turbines) h.rotation.z -= dt * 1.1;
+  window.__boats.forEach((b, i) => { b.position.y = 0.2 + Math.sin(t * 1.3 + i) * 0.08; b.rotation.z = Math.sin(t * 1.1 + i) * 0.04; b.rotation.x = Math.cos(t * 0.9 + i) * 0.03; });
+  treeCrown.scale.setScalar(lerp(treeCrown.scale.x, treeGrow, 1 - Math.exp(-3 * dt)));
+  if (endT >= 0 && endT < 1) { endT = Math.min(1, endT + dt / 3); const m = window.__bergs, g = 1 + 0.35 * ease(endT); window.__bergList.forEach((o, i) => { dummy.position.set(o.x, o.y * g, o.z); dummy.rotation.set(0, o.ry, 0); dummy.scale.set(o.sx * g, o.sy * g, o.sz * g); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); }); m.instanceMatrix.needsUpdate = true; if (Math.random() < 0.4) fx(TEX.star, new THREE.Vector3(AX + (Math.random() - .5) * 50, 2, (Math.random() - .5) * 50), { n: 1, vy: 3, life: 2, size: 0.6, color: 0xcff4ff }); }
+  sky.position.copy(camera.position);
+  sun.position.set(P.x + SUN_DIR.x * 60, P.y + SUN_DIR.y * 60, P.z + SUN_DIR.z * 60); if (S.inside) { sun.position.set(IN.x + SUN_DIR.x * 60, IN.y + SUN_DIR.y * 60, SUN_DIR.z * 60); sun.target.position.set(IN.x, IN.y, 0); } else sun.target.position.copy(P); sun.target.updateMatrixWorld();
+}
+
+/* ============ adaptive quality ============ */
+let ftAvg = 16, ftN = 0, qCool = 0;
+function adapt(ms) { ftAvg = lerp(ftAvg, ms, 0.05); ftN++; qCool -= ms; if (ftN > 90 && qCool <= 0) { if (ftAvg > 24 && DPR > 1) { DPR = Math.max(1, DPR - 0.25); renderer.setPixelRatio(DPR); qCool = 2500; } else if (ftAvg < 13 && DPR < Math.min(devicePixelRatio, 2)) { DPR = Math.min(devicePixelRatio, 2, DPR + 0.25); renderer.setPixelRatio(DPR); qCool = 4000; } } }
+
+/* ============ loop ============ */
+let last = performance.now(), T = 0, sdt = 1 / 60, tick = 0;
+function frame(now) {
+  const raw = Math.min((now - last) / 1000, 0.1); last = now; sdt = lerp(sdt, raw, 0.2); const dt = Math.min(sdt, 0.05); T += dt;
+  updatePlayer(dt, T); updateCamera(dt, T); updateNPCs(dt, T); updateLeaves(dt, T); updateEnv(dt, T); updateFX(dt); updateInteract();
+  if (++tick % 4 === 0) {
+    const z = S.inside ? 'showroom' : P.x < -90 ? 'arctic' : Object.entries(ZONES).filter(([k]) => k !== 'arctic').reduce((a, [k, v]) => { const d = Math.hypot(P.x - v.look[0], P.z - v.look[1]); return d < a[1] ? [k, d] : a; }, ['harbor', 1e9])[0];
+    if (z !== S.zone) { S.zone = z; updateHUD(); }
+    updateGuide();
+  }
+  renderer.render(scene, camera); adapt(raw * 1000); requestAnimationFrame(frame);
+}
+
+/* ============ boot: precompile every shader so nothing hitches later ============ */
+camDesired(camera.position, P, cam.yaw, cam.pitch, 8); camera.lookAt(P.x, P.y + 0.6, P.z);
+for (const p of POOL) p.visible = true; renderer.compile(scene, camera); for (const p of POOL) p.visible = false;
+renderer.render(scene, camera);
+$('#loading').classList.add('off');
+requestAnimationFrame(t => { last = t; frame(t); });
+function applyLang() {
+  document.documentElement.lang = LANG;
+  $('#loading').firstChild.textContent = L('순디가 짐 싸는 중… 🧳'); $('#loading small').textContent = L('3D 월드를 준비하고 있어요');
+  $('#quest small').textContent = L('지금 할 일'); $('#bMap').textContent = L('🗺️ 지도'); $('#keys').textContent = L('WASD 이동 · 드래그 시점 · 휠 줌 · 땅 클릭 이동 · E 상호작용 · Space 점프 · F 인사');
+  $('#introCard h1').textContent = L('순디의 여행'); $('#introCard p').innerHTML = L('INTRO_P'); $('#nick').placeholder = L('여행자 이름 (선택)'); $('#optl').textContent = L('순디 여행 소품'); $('#go').textContent = L('🎫 순수 여권 받고 출발');
+  const ak = ['기본', '병풀 목도리', '여행 가방']; $('#acc').querySelectorAll('button').forEach((b, i) => b.textContent = L(ak[i]));
+  $('#lang').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+  for (const b of bar.children) b.textContent = L(b.dataset.k);
+  for (const n of NPCS) { const met = n.tag.classList.contains('met'); n.tag.innerHTML = `<b>${L(n.name)}</b>${L(n.role)}<i>${met ? '✓' : '!'}</i>`; }
+  for (const f of REDRAW) f();
+  current = null; updateHUD();
+}
+$('#lang').querySelectorAll('button').forEach(b => b.onclick = () => { LANG = b.dataset.l; try { localStorage.setItem('soondy-lang', LANG); } catch (e) { } applyLang(); });
+applyLang();
+const accBox = $('#acc');
+accBox.querySelectorAll('button').forEach(b => b.onclick = () => { accBox.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); setAcc(b.dataset.a); doJump(soondy); });
+$('#go').onclick = () => {
+  S.nick = $('#nick').value.trim() || L('여행자'); S.intro = false;
+  $('#intro').classList.add('off'); $('#ui').classList.add('on'); tagsEl.classList.add('on');
+  camT.yaw = Math.atan2(-(AX - 1 - P.x), -(-3 - P.z)); camT.pitch = 0.38; camT.dist = 11.5;
+  updateHUD(); doWave(soondy); setTimeout(() => stamp('gate'), 700);
+};
+</script>
+</body>
+</html>

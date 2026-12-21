@@ -1,0 +1,4 @@
+.DS_Store
+*.mp4
+*.zip
+__pycache__/
